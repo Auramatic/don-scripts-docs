@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don Scripts Docs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23111318'/%3E%3Cpath d='M27 21h21a27 27 0 0 1 0 54H27z' fill='none' stroke='%23fff' stroke-width='10' stroke-linejoin='round'/%3E%3Crect x='38' y='52' width='18' height='9' rx='2' fill='%23FF5A1F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Don Scripts Docs — colours match the store and logo */
+:root {
+  --ink: #111318;
+  --ink-2: #181B22;
+  --ink-3: #21252E;
+  --line: #2C313C;
+  --text: #F3F4F6;
+  --body: #D3D7DF;
+  --muted: #A3A9B6;
+  --accent: #FF5A1F;
+  --note: #3B82F6;
+  --tip: #12B76A;
+  --warn: #F5A524;
+  --sans: 'Space Grotesk', system-ui, -apple-system, Segoe UI, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --top: 64px;
+  --side: 280px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--top) + 16px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ink); color: var(--body); font: 16px/1.7 var(--sans); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; height: var(--top); display: flex; align-items: center; gap: 20px; padding: 0 20px; background: rgba(17,19,24,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); flex: none; }
+.logo:hover { text-decoration: none; }
+.logo svg { width: 34px; height: 34px; }
+.logo-word { display: flex; align-items: baseline; gap: 5px; font-size: 19px; line-height: 1; white-space: nowrap; }
+.logo-word b { font-weight: 700; letter-spacing: -0.03em; }
+.logo-word span { font-family: var(--mono); font-weight: 500; letter-spacing: -0.06em; }
+.docs-tag { font: 600 12px var(--mono); color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+@keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.cursor { animation: blink 1.1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+.search { position: relative; flex: 1; max-width: 460px; margin-left: auto; display: flex; align-items: center; }
+.search > svg { position: absolute; left: 12px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; height: 42px; padding: 0 40px 0 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink-2); color: var(--text); font: 15px var(--sans); }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,90,31,.22); }
+.search kbd { position: absolute; right: 10px; font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+.results { position: absolute; top: 50px; left: 0; right: 0; max-height: 60vh; overflow-y: auto; background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.results a { display: block; padding: 10px 12px; border-radius: 8px; color: var(--text); }
+.results a:hover, .results a.active { background: var(--ink-3); text-decoration: none; }
+.results small { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 2px; }
+.results .sec { font: 12px var(--mono); color: var(--accent); }
+.results .none { padding: 12px; color: var(--muted); font-size: 14px; }
+.results mark { background: rgba(255,90,31,.25); color: var(--text); border-radius: 3px; }
+.top-links { display: flex; gap: 8px; flex: none; }
+.top-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 14px; }
+.top-links a.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.top-links a:hover { text-decoration: none; border-color: var(--muted); }
+.icon-btn { display: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; align-items: center; justify-content: center; flex: none; }
+.icon-btn svg { width: 20px; height: 20px; }
+
+/* ---------- layout ---------- */
+.layout { display: flex; max-width: 1360px; margin: 0 auto; }
+.sidebar { position: sticky; top: var(--top); flex: 0 0 var(--side); height: calc(100vh - var(--top)); overflow-y: auto; padding: 28px 16px 40px 20px; border-right: 1px solid var(--line); }
+.sidebar h2 { margin: 22px 0 6px; padding: 0 10px; font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sidebar h2:first-child { margin-top: 0; }
+.sidebar a { display: block; padding: 7px 10px; border-radius: 8px; color: var(--body); font-size: 15px; line-height: 1.4; }
+.sidebar a:hover { background: var(--ink-2); color: var(--text); text-decoration: none; }
+.sidebar a.active { background: var(--ink-3); color: var(--text); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.content { flex: 1; min-width: 0; padding: 40px clamp(20px, 5vw, 72px) 64px; }
+.doc { max-width: 780px; }
+
+/* ---------- article ---------- */
+.doc h1 { color: var(--text); font-size: clamp(32px, 4vw, 42px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 18px; }
+.doc h2 { color: var(--text); font-size: 25px; line-height: 1.25; letter-spacing: -0.01em; margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+.doc h3 { color: var(--text); font-size: 19px; margin: 30px 0 8px; }
+.doc h2 a.anchor, .doc h3 a.anchor { color: var(--line); margin-left: 8px; font-weight: 400; opacity: 0; }
+.doc h2:hover a.anchor, .doc h3:hover a.anchor { opacity: 1; }
+.doc p { margin: 0 0 16px; }
+.doc ul, .doc ol { margin: 0 0 18px; padding-left: 1.4em; }
+.doc li { margin: 4px 0; }
+.doc li::marker { color: var(--accent); }
+.doc strong { color: var(--text); }
+.doc code { font: .88em var(--mono); background: var(--ink-3); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: var(--text); overflow-wrap: anywhere; }
+.codeblock { position: relative; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 12px; background: #0B0C10; overflow: hidden; }
+.codeblock .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--muted); }
+.codeblock button { min-height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--ink-2); color: var(--text); font: 600 12px var(--mono); cursor: pointer; }
+.codeblock button:hover { border-color: var(--muted); }
+.codeblock pre { margin: 0; padding: 16px; overflow-x: auto; font: 14px/1.65 var(--mono); color: #E5E7EB; }
+.codeblock pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.tok-c { color: #6B7280; font-style: italic; }
+.tok-s { color: #12B76A; }
+.tok-k { color: var(--accent); }
+.tok-n { color: #F5A524; }
+.table-wrap { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 12px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.doc th { text-align: left; color: var(--text); font-weight: 600; background: var(--ink-2); }
+.doc th, .doc td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.doc tr:last-child td { border-bottom: 0; }
+.callout { display: flex; gap: 12px; margin: 0 0 20px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink-2); }
+.callout b { font: 700 12px var(--mono); letter-spacing: .06em; flex: none; padding-top: 3px; }
+.callout p { margin: 0; }
+.callout.note b { color: var(--note); }  .callout.note { border-color: rgba(59,130,246,.45); }
+.callout.tip b { color: var(--tip); }    .callout.tip { border-color: rgba(18,183,106,.45); }
+.callout.warning b { color: var(--warn); } .callout.warning { border-color: rgba(245,165,36,.5); }
+
+/* ---------- pager & footer ---------- */
+.pager { max-width: 780px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+.pager a { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-weight: 600; }
+.pager a:hover { border-color: var(--accent); text-decoration: none; }
+.pager a small { font: 12px var(--mono); color: var(--muted); font-weight: 400; }
+.pager a.next { grid-column: 2; text-align: right; }
+.doc-foot { max-width: 780px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font: 13px var(--mono); }
+
+/* ---------- home ---------- */
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 24px; }
+.home-card { display: flex; flex-direction: column; gap: 6px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-2); color: var(--text); }
+.home-card:hover { border-color: var(--accent); text-decoration: none; }
+.home-card .p { font: 13px var(--mono); color: var(--accent); }
+.home-card strong { font-size: 18px; }
+.home-card span { color: var(--muted); font-size: 14px; }
+.lede { font-size: 18px; color: var(--muted); max-width: 620px; }
+
+/* ---------- mobile ---------- */
+@media (max-width: 900px) {
+  .icon-btn { display: inline-flex; }
+  .sidebar { position: fixed; z-index: 40; left: 0; top: var(--top); background: var(--ink); width: min(300px, 86vw); transform: translateX(-100%); transition: transform .2s ease; }
+  .sidebar.open { transform: none; }
+  .scrim { position: fixed; inset: var(--top) 0 0 0; z-index: 35; background: rgba(0,0,0,.55); }
+  .top-links { display: none; }
+}
+@media (max-width: 600px) {
+  .topbar { gap: 10px; padding: 0 12px; }
+  .logo-word, .docs-tag { display: none; }
+  .search kbd { display: none; }
+  .content { padding-top: 28px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager a.next { grid-column: 1; }
+}
+
+/* ---------- tree navigation ---------- */
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar ul ul { margin: 2px 0 4px 14px; padding-left: 8px; border-left: 1px solid var(--line); }
+.tree-row { display: flex; align-items: center; gap: 2px; }
+.tree-row > a { flex: 1; min-width: 0; }
+.tree-row > button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tree-row > button:hover { background: var(--ink-2); color: var(--text); }
+.tree-row > button svg { width: 16px; height: 16px; transition: transform .15s; }
+.tree-row > button[aria-expanded="true"] svg { transform: rotate(90deg); }
+.tag { display: inline-block; margin-left: 6px; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--warn); border: 1px solid rgba(245,165,36,.45); border-radius: 4px; padding: 0 4px; vertical-align: 2px; }
+
+/* ---------- breadcrumbs ---------- */
+.crumbs { max-width: 780px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; font: 13px var(--mono); color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+.crumbs .sep { color: var(--line); }
+.crumbs .sec { color: var(--accent); }
+
+/* ---------- on this page ---------- */
+.toc { position: sticky; top: var(--top); flex: 0 0 230px; height: calc(100vh - var(--top)); overflow-y: auto; padding: 40px 20px 40px 0; display: none; }
+.toc h2 { margin: 0 0 10px; font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.toc a { display: block; padding: 5px 0 5px 12px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.4; }
+.toc a.l3 { padding-left: 24px; font-size: 13px; }
+.toc a:hover { color: var(--text); text-decoration: none; }
+.toc a.active { color: var(--text); border-left-color: var(--accent); }
+@media (min-width: 1200px) { .toc.has-items { display: block; } }
+
+/* ---------- home ---------- */
+.hero-docs { padding: 8px 0 8px; }
+.socials { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+.socials a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 15px; }
+.socials a.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.socials a:hover { text-decoration: none; border-color: var(--muted); }
+.home-h { font-size: 22px !important; }
+.res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+.res-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); color: var(--text); font: 600 15px var(--mono); }
+.res-card:hover { border-color: var(--accent); text-decoration: none; }
+.res-card i { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--ink-3); display: flex; align-items: center; justify-content: center; font-style: normal; color: var(--accent); }
+.res-card span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res-card span:not(.tag) { flex: 1; }
+.res-card .tag { flex: none; overflow: visible; margin-left: 0; }
+
+</style>
+<script>
+// ======================================================================
+//  DON SCRIPTS DOCS — CONTENT
+//  This is the only file you need to edit to add or change pages.
+//
+//  STRUCTURE
+//    sections  -> the headings in the sidebar (e.g. "Paid resources")
+//    pages     -> the links under a heading
+//    children  -> sub-pages; a page with children becomes a folder
+//                 that opens and closes in the sidebar (any depth)
+//
+//  Every page needs a unique  id  (used in the link) and a  title.
+//  body is optional for folders.
+//
+//  WRITING (simple Markdown)
+//    # Heading, ## Subheading, ### Small heading
+//    **bold**, `code`, [link text](https://...)  [other page](#/page-id)
+//    - bullet list        1. numbered list
+//    ```lua               (code block, ends with ```)
+//    > [!NOTE] text       (blue box)   also [!TIP] (green) [!WARNING] (amber)
+//    | a | b |  tables (first row = header, second row = |---|---|)
+//
+//  Inside a body, write a backtick ` as \`  (the examples already do).
+//
+//  ADD A SCRIPT: copy the whole "ds_example" block under Paid resources,
+//  paste it below, and rename every id (e.g. ds_garage, ds_garage-install).
+// ======================================================================
+window.DOCS = {
+  title: "Don Scripts Docs",
+  intro: "Documentation for every Don Scripts resource: installation, configuration, API and fixes for common problems.",
+  storeUrl: "",        // e.g. "https://donscripts.netlify.app"
+  discord: "",         // e.g. "https://discord.gg/yourcode"
+  youtube: "",         // e.g. "https://youtube.com/@donscripts"
+
+  sections: [
+    {
+      title: "Getting started",
+      pages: [
+        {
+          id: "introduction",
+          title: "Introduction",
+          body: `
+# Don Scripts
+
+Here you'll find guides for every script we build, plus tips on using the scripting API, editing configuration and more.
+
+> [!NOTE] Need help? The fastest way is to open a ticket in our Discord.
+
+## Before you start
+
+- A FiveM server on a recent server artifact
+- Your purchase linked to the same Cfx.re account as your server key
+- The framework each script supports (listed on its page)
+`
+        },
+        {
+          id: "installation",
+          title: "Installing a script",
+          body: `
+# Installing a script
+
+Every Don Scripts resource installs the same way.
+
+## 1. Download
+
+1. Log in to the **Cfx.re portal (Keymaster)** with the account you bought with.
+2. Open **Granted Assets** and download the script.
+
+## 2. Add it to your server
+
+Unzip the folder into your \`resources\` directory. Keep the folder name exactly as it is.
+
+## 3. Start it
+
+Add the script to \`server.cfg\` **after** its dependencies:
+
+\`\`\`cfg
+ensure ox_lib
+ensure oxmysql
+ensure ds_example
+\`\`\`
+
+> [!WARNING] Don't rename the resource folder. Escrowed scripts stop working if the name changes.
+`
+        }
+      ]
+    },
+
+    {
+      title: "CFX auth system",
+      pages: [
+        {
+          id: "transfer",
+          title: "Transfer a script to another account",
+          body: `
+# Transfer a script to another account
+
+1. Log in to Keymaster with the account that owns the script.
+2. Open **Granted Assets**, find the script and choose **Transfer**.
+3. Enter the Cfx.re username of the new owner and confirm.
+
+> [!NOTE] Each script can only be transferred a limited number of times. Check Keymaster for the current rules.
+`
+        },
+        {
+          id: "entitlement",
+          title: "Error: You lack the required entitlement",
+          body: `
+# Error: You lack the required entitlement
+
+Your server key and the script are on **different Cfx.re accounts**.
+
+## Fix
+
+1. In Keymaster, check which account owns the script.
+2. Make sure your server's \`sv_licenseKey\` was created on that same account.
+3. If they differ, transfer the script or create a new server key on the right account.
+4. Restart the server fully (not just the resource).
+`
+        }
+      ]
+    },
+
+    {
+      title: "Server",
+      pages: [
+        {
+          id: "updating-server",
+          title: "Updating server artifacts",
+          body: `
+# Updating server artifacts
+
+Escrowed scripts need a recent server artifact.
+
+1. Stop your server.
+2. Download the latest **recommended** artifact for your OS.
+3. Replace your old artifact files with the new ones.
+4. Start the server and check the console for the new build number.
+`
+        }
+      ]
+    },
+
+    {
+      title: "FAQ",
+      pages: [
+        {
+          id: "faq-general",
+          title: "General issues",
+          body: `
+# General issues
+
+### The script starts but nothing happens
+Check the server console for errors, and make sure every dependency is started **before** the script in \`server.cfg\`.
+
+### "Failed to verify protected resource"
+Update your [server artifacts](#/updating-server), then re-download the script from Keymaster.
+
+### Where do I get support?
+Open a ticket in our Discord with the script name, your framework, and the full error from your console.
+`
+        }
+      ]
+    },
+
+    // ------------------------------------------------------------------
+    //  PAID RESOURCES — one folder per script.
+    //  "ds_example" below is EXAMPLE CONTENT: replace it with a real script.
+    // ------------------------------------------------------------------
+    {
+      title: "Paid resources",
+      pages: [
+        {
+          id: "ds_example",
+          title: "ds_example",
+          tag: "example",
+          body: `
+# ds_example
+
+> [!WARNING] This is example content that shows the layout. Replace it with your real script in content.js.
+
+A short description of what the script does and why players will like it.
+
+## Features
+
+- Feature one, in a short line
+- Feature two, in a short line
+- Fully configurable in \`config.lua\`
+- Translatable through \`locales/\`
+
+## Requirements
+
+| Resource | Required | Notes |
+|---|---|---|
+| ox_lib | Yes | Latest release |
+| oxmysql | Yes | |
+| ESX / QBCore / Qbox | One of them | Set in \`Config.Framework\` |
+
+## Performance
+
+| State | Resmon |
+|---|---|
+| Idle | 0.00 ms |
+| In use | 0.01–0.03 ms |
+`,
+          children: [
+            {
+              id: "ds_example-install",
+              title: "Installation",
+              body: `
+# Installation
+
+1. Download **ds_example** from Keymaster.
+2. Drop the folder into \`resources/[ds]\`.
+3. Import \`install/ds_example.sql\` into your database.
+4. Add to \`server.cfg\`:
+
+\`\`\`cfg
+ensure ds_example
+\`\`\`
+
+5. Restart your server.
+
+> [!TIP] Items for ox_inventory are in \`install/items.lua\`. Paste them into \`ox_inventory/data/items.lua\`.
+`
+            },
+            {
+              id: "ds_example-update",
+              title: "How to update",
+              body: `
+# How to update
+
+1. Back up your \`config.lua\` and \`locales/\` folder.
+2. Download the new version from Keymaster.
+3. Replace the old folder, then copy your config back in.
+4. Check the changelog for new config options and add them.
+5. Run any new \`.sql\` files from \`install/updates/\`.
+`
+            },
+            {
+              id: "ds_example-config",
+              title: "Configuration",
+              body: `
+# Configuration
+
+Settings are split into a few files inside \`config/\`. Pick a page below or from the sidebar.
+
+- [Config](#/ds_example-config-main): framework, language, debug
+- [Locations](#/ds_example-config-locations): where the script can be used
+`,
+              children: [
+                {
+                  id: "ds_example-config-main",
+                  title: "Config",
+                  body: `
+# Config
+
+\`\`\`lua
+Config = {}
+
+-- 'esx', 'qb' or 'qbox'
+Config.Framework = 'qb'
+
+-- Language file to use from /locales
+Config.Locale = 'en'
+
+-- Show debug zones and prints
+Config.Debug = false
+\`\`\`
+
+## Options
+
+| Option | Type | Default | What it does |
+|---|---|---|---|
+| \`Config.Framework\` | string | \`'qb'\` | Which framework your server uses |
+| \`Config.Locale\` | string | \`'en'\` | Language file from \`locales/\` |
+| \`Config.Debug\` | boolean | \`false\` | Shows zones and extra prints |
+`
+                },
+                {
+                  id: "ds_example-config-locations",
+                  title: "Locations",
+                  body: `
+# Locations
+
+\`\`\`lua
+Config.Locations = {
+    {
+        label = 'Main Garage',
+        coords = vec3(215.8, -810.0, 30.7),
+        blip = { sprite = 357, color = 3, scale = 0.8 },
+    },
+}
+\`\`\`
+
+## Fields
+
+| Field | Type | What it does |
+|---|---|---|
+| \`label\` | string | Name shown to players |
+| \`coords\` | vector3 | Where it is on the map |
+| \`blip\` | table | Map blip; remove it to hide the blip |
+`
+                }
+              ]
+            },
+            {
+              id: "ds_example-features",
+              title: "Commands & keybinds",
+              body: `
+# Commands & keybinds
+
+## Commands
+
+| Command | Permission | What it does |
+|---|---|---|
+| \`/example\` | Everyone | Opens the menu |
+| \`/examplereset [id]\` | Admin | Resets a player's data |
+
+## Keybinds
+
+| Key | Action |
+|---|---|
+| \`E\` | Interact |
+| \`F6\` | Open the menu (changeable in FiveM key bindings) |
+`
+            },
+            {
+              id: "ds_example-api",
+              title: "API",
+              children: [
+                {
+                  id: "ds_example-api-client",
+                  title: "Client",
+                  body: `
+# Client API
+
+## Exports
+
+\`\`\`lua
+-- Open the menu
+exports.ds_example:openMenu()
+
+-- Returns true if the menu is open
+local isOpen = exports.ds_example:isOpen()
+\`\`\`
+
+## Events
+
+| Event | Arguments |
+|---|---|
+| \`ds_example:opened\` | none |
+`
+                },
+                {
+                  id: "ds_example-api-server",
+                  title: "Server",
+                  body: `
+# Server API
+
+## Exports
+
+\`\`\`lua
+-- Give a player access
+exports.ds_example:grantAccess(source)
+\`\`\`
+
+## Events
+
+| Event | Arguments |
+|---|---|
+| \`ds_example:used\` | \`source\`, \`data\` |
+`
+                }
+              ]
+            },
+            {
+              id: "ds_example-integrations",
+              title: "Integrations",
+              body: `
+# Integrations
+
+The script detects these automatically. To use something else, edit the matching file in \`bridge/\`.
+
+| Type | Supported |
+|---|---|
+| Framework | ESX, QBCore, Qbox |
+| Inventory | ox_inventory, qb-inventory |
+| Target | ox_target, qb-target |
+| Notify | ox_lib, framework default |
+`
+            },
+            {
+              id: "ds_example-faq",
+              title: "FAQ & troubleshooting",
+              body: `
+# FAQ & troubleshooting
+
+### The blip doesn't show
+Check that \`blip\` is set for that location in [Locations](#/ds_example-config-locations).
+
+### "No such export openMenu"
+Make sure \`ensure ds_example\` comes **before** the script calling the export in \`server.cfg\`.
+`
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      title: "Free resources",
+      pages: [
+        {
+          id: "ds_free_example",
+          title: "ds_free_example",
+          tag: "example",
+          body: `
+# ds_free_example
+
+> [!WARNING] Example content. Replace or delete this in content.js.
+
+A free script. Download it from our GitHub or Discord, drop it in \`resources\`, and add \`ensure ds_free_example\` to \`server.cfg\`.
+`
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a href="#/" class="logo" aria-label="Docs home">
+    <svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#FFFFFF"/><path d="M27 21h21a27 27 0 0 1 0 54H27z" fill="none" stroke="#111318" stroke-width="9" stroke-linejoin="round"/><path d="M38 35l9 7-9 7" fill="none" stroke="#FF5A1F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="cursor" x="38" y="56" width="17" height="6.5" rx="1.5" fill="#FF5A1F"/></svg>
+    <span class="logo-word"><b>Don</b><span>Scripts</span></span>
+    <span class="docs-tag">docs</span>
+  </a>
+  <div class="search">
+    <label for="search" class="sr-only">Search the docs</label>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search docs…" autocomplete="off">
+    <kbd>/</kbd>
+    <div class="results" id="results" role="listbox" hidden></div>
+  </div>
+  <nav class="top-links" id="top-links" aria-label="External links"></nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"></aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <main class="content">
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <article class="doc" id="doc"></article>
+    <nav class="pager" id="pager" aria-label="Previous and next page"></nav>
+    <footer class="doc-foot">&copy; <span id="year"></span> Don Scripts</footer>
+  </main>
+  <aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+
+<script>
+/* Don Scripts Docs — renders content.js. No need to edit this file. */
+(function () {
+  'use strict';
+  var D = window.DOCS || { sections: [] };
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = [];      // flat list in sidebar order (for prev/next + search)
+  var byId = {};
+  var open = {};       // folders the reader has opened
+
+  function walk(list, section, parents) {
+    list.forEach(function (p) {
+      var kids = p.children || [];
+      var body = p.body;
+      if (!body) {
+        body = '# ' + p.title + '\n\n' + kids.map(function (k) { return '- [' + k.title + '](#/' + k.id + ')'; }).join('\n');
+      }
+      var entry = { id: p.id, title: p.title, tag: p.tag, body: body, section: section, parents: parents.slice(), kids: kids };
+      pages.push(entry); byId[p.id] = entry;
+      if (kids.length) walk(kids, section, parents.concat([{ id: p.id, title: p.title }]));
+    });
+  }
+  D.sections.forEach(function (s) { walk(s.pages, s.title, []); });
+
+  // ---------- helpers ----------
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function slug(s) { return s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function plain(md) {
+    return md.replace(/```[\s\S]*?```/g, ' ').replace(/[#>*`|\-\[\]!]/g, ' ').replace(/\(([^)]*)\)/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // ---------- inline markdown ----------
+  function inline(text) {
+    var codes = [];
+    var out = esc(text).replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+             .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+             .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, t, u) {
+               var safe = /^(https?:|#|mailto:)/i.test(u) ? u : '#';
+               var ext = /^https?:/i.test(safe) ? ' target="_blank" rel="noopener"' : '';
+               return '<a href="' + safe + '"' + ext + '>' + t + '</a>';
+             });
+    return out.replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code>' + codes[i] + '</code>'; });
+  }
+
+  // ---------- code highlighting (Lua / JS / cfg) ----------
+  var KW = /^(local|function|end|if|then|else|elseif|for|in|do|while|return|and|or|not|nil|true|false|const|let|var|ensure|start|set|setr|exports|Config)$/;
+  function highlight(code) {
+    var out = '', i = 0, n = code.length;
+    while (i < n) {
+      var ch = code[i], rest = code.slice(i);
+      var m;
+      if ((m = rest.match(/^(--|\/\/|#)[^\n]*/)) && (ch !== '#' || i === 0 || code[i - 1] === '\n')) {
+        out += '<span class="tok-c">' + esc(m[0]) + '</span>'; i += m[0].length;
+      } else if (ch === '"' || ch === "'") {
+        var j = i + 1; while (j < n && code[j] !== ch && code[j] !== '\n') { if (code[j] === '\\') j++; j++; }
+        out += '<span class="tok-s">' + esc(code.slice(i, j + 1)) + '</span>'; i = j + 1;
+      } else if ((m = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/))) {
+        out += KW.test(m[0]) ? '<span class="tok-k">' + m[0] + '</span>' : esc(m[0]); i += m[0].length;
+      } else if ((m = rest.match(/^\d+(\.\d+)?/))) {
+        out += '<span class="tok-n">' + m[0] + '</span>'; i += m[0].length;
+      } else { out += esc(ch); i++; }
+    }
+    return out;
+  }
+
+  // ---------- block markdown ----------
+  function render(md) {
+    var lines = md.replace(/\r/g, '').split('\n'), html = '', i = 0;
+    var para = [];
+    function flush() { if (para.length) { html += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } }
+    while (i < lines.length) {
+      var line = lines[i], t = line.trim(), m;
+      if (/^```/.test(t)) {
+        flush();
+        var lang = t.slice(3).trim(), buf = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) { buf.push(lines[i]); i++; }
+        i++;
+        var code = buf.join('\n');
+        html += '<div class="codeblock"><div class="bar"><span>' + esc(lang || 'code') + '</span><button type="button" data-copy>Copy</button></div><pre><code>' + highlight(code) + '</code></pre></div>';
+        continue;
+      }
+      if (!t) { flush(); i++; continue; }
+      if ((m = t.match(/^(#{1,3})\s+(.*)$/))) {
+        flush();
+        var lvl = m[1].length, txt = inline(m[2]), id = slug(m[2]);
+        html += lvl === 1 ? '<h1>' + txt + '</h1>' : '<h' + lvl + ' id="' + id + '">' + txt + '<a class="anchor" href="#" data-anchor="' + id + '" aria-label="Link to this section">#</a></h' + lvl + '>';
+        i++; continue;
+      }
+      if (/^>/.test(t)) {
+        flush();
+        var q = [];
+        while (i < lines.length && /^>/.test(lines[i].trim())) { q.push(lines[i].trim().replace(/^>\s?/, '')); i++; }
+        var body = q.join(' '), kind = 'note', mm = body.match(/^\[!(NOTE|TIP|WARNING)\]\s*/i);
+        if (mm) { kind = mm[1].toLowerCase(); body = body.slice(mm[0].length); }
+        html += '<div class="callout ' + kind + '"><b>' + kind.toUpperCase() + '</b><p>' + inline(body) + '</p></div>';
+        continue;
+      }
+      if (/^\|/.test(t)) {
+        flush();
+        var rows = [];
+        while (i < lines.length && /^\|/.test(lines[i].trim())) { rows.push(lines[i].trim()); i++; }
+        var cells = function (r) { return r.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); };
+        var head = cells(rows[0]), bodyRows = rows.slice(/^\|[\s:|-]+\|$/.test(rows[1] || '') ? 2 : 1);
+        html += '<div class="table-wrap"><table><thead><tr>' + head.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          bodyRows.map(function (r) { return '<tr>' + cells(r).map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+        continue;
+      }
+      if (/^(-|\*|\d+\.)\s+/.test(t)) {
+        flush();
+        var ordered = /^\d+\./.test(t), items = [];
+        while (i < lines.length && /^(-|\*|\d+\.)\s+/.test(lines[i].trim())) { items.push(lines[i].trim().replace(/^(-|\*|\d+\.)\s+/, '')); i++; }
+        var tag = ordered ? 'ol' : 'ul';
+        html += '<' + tag + '>' + items.map(function (it) { return '<li>' + inline(it) + '</li>'; }).join('') + '</' + tag + '>';
+        continue;
+      }
+      para.push(t); i++;
+    }
+    flush();
+    return html;
+  }
+
+  // ---------- sidebar ----------
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  function tree(list) {
+    return '<ul>' + list.map(function (p) {
+      var kids = p.children || [];
+      var tag = p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '';
+      var link = '<a href="#/' + esc(p.id) + '" data-page="' + esc(p.id) + '">' + esc(p.title) + tag + '</a>';
+      if (!kids.length) return '<li>' + link + '</li>';
+      var isOpen = !!open[p.id];
+      return '<li><div class="tree-row">' + link +
+        '<button type="button" data-toggle="' + esc(p.id) + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Collapse ' : 'Expand ') + esc(p.title) + '">' + CHEV + '</button></div>' +
+        (isOpen ? tree(kids) : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function buildSidebar(current) {
+    var sb = $('sidebar'), keep = sb.scrollTop;
+    var h = '<ul><li><a href="#/" data-page="">Home</a></li></ul>';
+    D.sections.forEach(function (s) { h += '<h2>' + esc(s.title) + '</h2>' + tree(s.pages); });
+    sb.innerHTML = h;
+    sb.scrollTop = keep;
+    sb.querySelectorAll('a[data-page]').forEach(function (a) {
+      var on = a.getAttribute('data-page') === current;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page');
+    });
+  }
+  function buildLinks() {
+    var l = '';
+    if (D.discord) l += '<a href="' + esc(D.discord) + '" target="_blank" rel="noopener">Discord</a>';
+    if (D.storeUrl) l += '<a class="primary" href="' + esc(D.storeUrl) + '" target="_blank" rel="noopener">Store</a>';
+    $('top-links').innerHTML = l;
+    $('year').textContent = new Date().getFullYear();
+  }
+
+  // ---------- home ----------
+  function homeHtml() {
+    var h = '<div class="hero-docs"><h1>' + esc(D.title || 'Documentation') + '</h1><p class="lede">' + esc(D.intro || '') + '</p><div class="socials">';
+    if (D.storeUrl) h += '<a class="primary" href="' + esc(D.storeUrl) + '" target="_blank" rel="noopener">Visit the store</a>';
+    if (D.discord) h += '<a href="' + esc(D.discord) + '" target="_blank" rel="noopener">Discord</a>';
+    if (D.youtube) h += '<a href="' + esc(D.youtube) + '" target="_blank" rel="noopener">YouTube</a>';
+    h += '</div>';
+    h += '<div class="callout note"><b>NOTE</b><p>Need some help? The fastest way is to open a ticket in our Discord.</p></div></div>';
+    var guides = D.sections.filter(function (s) { return !/resources/i.test(s.title); });
+    var res = D.sections.filter(function (s) { return /resources/i.test(s.title); });
+    res.forEach(function (s) {
+      if (!s.pages.length) return;
+      h += '<h2 class="home-h">' + esc(s.title) + '</h2><div class="res-grid">' + s.pages.map(function (p) {
+        return '<a class="res-card" href="#/' + esc(p.id) + '"><i>' + esc((p.title.replace(/^ds_/, '')[0] || '?').toUpperCase()) + '</i><span>' + esc(p.title) + '</span>' + (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '</a>';
+      }).join('') + '</div>';
+    });
+    if (guides.length) {
+      h += '<h2 class="home-h">Guides</h2><div class="home-grid">';
+      guides.forEach(function (s, i) {
+        var first = s.pages[0]; if (!first) return;
+        h += '<a class="home-card" href="#/' + esc(first.id) + '"><span class="p">&gt; ' + (i < 9 ? '0' : '') + (i + 1) + '</span><strong>' + esc(s.title) + '</strong><span>' + s.pages.length + (s.pages.length === 1 ? ' page' : ' pages') + '</span></a>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
+
+  // ---------- on this page ----------
+  var tocObs = null;
+  function buildToc() {
+    var heads = $('doc').querySelectorAll('h2[id], h3[id]');
+    var toc = $('toc');
+    if (tocObs) { tocObs.disconnect(); tocObs = null; }
+    if (heads.length < 2) { toc.innerHTML = ''; toc.classList.remove('has-items'); return; }
+    toc.innerHTML = '<h2>On this page</h2>' + Array.prototype.map.call(heads, function (h) {
+      return '<a href="#" data-anchor="' + h.id + '" class="' + (h.tagName === 'H3' ? 'l3' : '') + '">' + esc(h.textContent.replace(/#$/, '')) + '</a>';
+    }).join('');
+    toc.classList.add('has-items');
+    if ('IntersectionObserver' in window) {
+      tocObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            toc.querySelectorAll('a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-anchor') === en.target.id); });
+          }
+        });
+      }, { rootMargin: '-70px 0px -70% 0px' });
+      heads.forEach(function (h) { tocObs.observe(h); });
+    }
+  }
+
+  // ---------- routing ----------
+  function route() {
+    var raw = location.hash.replace(/^#\/?/, '');
+    var parts = raw.split('/');
+    var id = decodeURIComponent(parts[0] || ''), anchor = parts[1] ? decodeURIComponent(parts[1]) : '';
+    var p = byId[id], idx = p ? pages.indexOf(p) : -1;
+    var doc = $('doc'), pager = $('pager'), crumbs = $('crumbs');
+    if (!id) {
+      doc.innerHTML = homeHtml(); crumbs.innerHTML = '';
+      pager.innerHTML = pages[0] ? '<a class="next" href="#/' + esc(pages[0].id) + '"><small>Start here</small>' + esc(pages[0].title) + '</a>' : '';
+      document.title = D.title || 'Docs';
+    } else if (!p) {
+      doc.innerHTML = '<h1>Page not found</h1><p>That page doesn\'t exist. Try the search, or go back <a href="#/">home</a>.</p>';
+      pager.innerHTML = ''; crumbs.innerHTML = '';
+    } else {
+      p.parents.forEach(function (a) { open[a.id] = true; });
+      if (p.kids.length) open[p.id] = true;
+      doc.innerHTML = render(p.body);
+      crumbs.innerHTML = '<span class="sec">' + esc(p.section) + '</span>' + p.parents.map(function (a) {
+        return '<span class="sep">/</span><a href="#/' + esc(a.id) + '">' + esc(a.title) + '</a>';
+      }).join('') + '<span class="sep">/</span><span>' + esc(p.title) + '</span>';
+      var prev = pages[idx - 1], next = pages[idx + 1];
+      pager.innerHTML = (prev ? '<a href="#/' + esc(prev.id) + '"><small>&larr; Previous</small>' + esc(prev.title) + '</a>' : '') +
+                        (next ? '<a class="next" href="#/' + esc(next.id) + '"><small>Next &rarr;</small>' + esc(next.title) + '</a>' : '');
+      document.title = p.title + ' · ' + (D.title || 'Docs');
+    }
+    buildSidebar(id);
+    buildToc();
+    closeMenu();
+    if (anchor && document.getElementById(anchor)) document.getElementById(anchor).scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
+
+  // ---------- search ----------
+  var index = pages.map(function (p) { return { p: p, text: plain(p.body), lower: (p.title + ' ' + plain(p.body)).toLowerCase() }; });
+  var active = -1;
+  function search(q) {
+    var box = $('results');
+    q = q.trim().toLowerCase();
+    if (!q) { box.hidden = true; return; }
+    var words = q.split(/\s+/);
+    var hits = index.filter(function (e) { return words.every(function (w) { return e.lower.indexOf(w) !== -1; }); })
+      .sort(function (a, b) { return (b.p.title.toLowerCase().indexOf(words[0]) !== -1) - (a.p.title.toLowerCase().indexOf(words[0]) !== -1); })
+      .slice(0, 8);
+    active = -1;
+    if (!hits.length) { box.innerHTML = '<div class="none">No results for “' + esc(q) + '”</div>'; box.hidden = false; return; }
+    box.innerHTML = hits.map(function (e) {
+      var at = e.text.toLowerCase().indexOf(words[0]);
+      var start = Math.max(0, at - 40), snip = (start ? '…' : '') + e.text.slice(start, start + 120) + '…';
+      var re = new RegExp('(' + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+      return '<a href="#/' + esc(e.p.id) + '" role="option"><span class="sec">' + esc(e.p.section) + '</span><br>' + esc(e.p.title) +
+        '<small>' + esc(snip).replace(re, '<mark>$1</mark>') + '</small></a>';
+    }).join('');
+    box.hidden = false;
+  }
+
+  // ---------- menu ----------
+  function openMenu() { $('sidebar').classList.add('open'); $('scrim').hidden = false; $('menu-btn').setAttribute('aria-expanded', 'true'); }
+  function closeMenu() { $('sidebar').classList.remove('open'); $('scrim').hidden = true; $('menu-btn').setAttribute('aria-expanded', 'false'); }
+
+  // ---------- events ----------
+  $('menu-btn').addEventListener('click', function () { $('sidebar').classList.contains('open') ? closeMenu() : openMenu(); });
+  $('scrim').addEventListener('click', closeMenu);
+  $('search').addEventListener('input', function (e) { search(e.target.value); });
+  $('search').addEventListener('keydown', function (e) {
+    var links = $('results').querySelectorAll('a');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!links.length) return;
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links.forEach(function (a, i) { a.classList.toggle('active', i === active); });
+    } else if (e.key === 'Enter' && links.length) {
+      location.hash = links[Math.max(active, 0)].getAttribute('href');
+      clearSearch();
+    } else if (e.key === 'Escape') { clearSearch(); e.target.blur(); }
+  });
+  function clearSearch() { $('search').value = ''; $('results').hidden = true; }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.search')) $('results').hidden = true;
+    if (e.target.closest('#results a')) clearSearch();
+    var btn = e.target.closest('[data-copy]');
+    if (btn) {
+      var code = btn.closest('.codeblock').querySelector('code').innerText;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { btn.textContent = 'Select & copy'; });
+    }
+    var tg = e.target.closest('[data-toggle]');
+    if (tg) { var tid = tg.getAttribute('data-toggle'); open[tid] = !open[tid]; buildSidebar(location.hash.replace(/^#\/?/, '').split('/')[0]); return; }
+    var anc = e.target.closest('[data-anchor]');
+    if (anc) {
+      e.preventDefault();
+      var page = location.hash.replace(/^#\/?/, '').split('/')[0];
+      history.replaceState(null, '', '#/' + page + '/' + anc.getAttribute('data-anchor'));
+      document.getElementById(anc.getAttribute('data-anchor')).scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== $('search') && !/input|textarea/i.test(document.activeElement.tagName)) {
+      e.preventDefault(); $('search').focus();
+    }
+  });
+  window.addEventListener('hashchange', route);
+
+  buildLinks();
+  route();
+})();
+
+</script>
+</body>
+</html>
