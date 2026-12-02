@@ -361,6 +361,282 @@ Open a ticket in our Discord with the script name, your framework, and the full 
       title: "Paid resources",
       pages: [
         {
+          id: "don-drugscale",
+          title: "Don-drugscale",
+          body: `
+# Don-drugscale
+
+A placeable **DON-250 pocket scale** with a skill-based bagging minigame and an in-game admin tablet. Players tare the baggie, pour by hand and stop inside the green zone. Admins create and tune drugs live with \`/scaleadmin\`, with no restart.
+
+## Features
+
+- Custom streamed scale prop (\`prop_dscale\`), placed with a ghost preview and scroll-to-rotate
+- Bagging minigame: tare, hold to pour, pinch off extra, seal
+- 5 drugs out of the box: weed, cocaine, meth, crack and shrooms, each with its own look in the bag
+- \`/scaleadmin\` tablet to create, edit, enable or delete drugs; saves instantly
+- Movable, resizable scale UI that remembers each player's layout
+- Optional Hardware Supply shop ped for scales and baggies
+- Server-authoritative: distance, items, weights, tolerance, seal timing and prices are checked on the server
+- 12 realistic item images included
+
+## Requirements
+
+| Resource | Required | Notes |
+|---|---|---|
+| don-ui | Yes | Shared UI for menus, inputs and notifications. Start it **before** Don-drugscale |
+| OneSync | Yes | Placed scales are server-side networked objects |
+| QBCore / Qbox / ESX / ox_inventory | One of them | Detected automatically |
+| ox_target / qb-target | One of them | Detected automatically |
+`,
+          children: [
+            {
+              id: "don-drugscale-install",
+              title: "Installation",
+              body: `
+# Installation
+
+1. Download **Don-drugscale** from Keymaster and put the \`Don-drugscale\` folder in your resources.
+2. Add the items for your inventory (see the table below).
+3. Copy the images from \`install/images/\` into your inventory's image folder, for example \`ox_inventory/web/images/\` or \`qb-inventory/html/images/\`.
+4. Add to \`server.cfg\` after your framework, inventory and target:
+
+\`\`\`cfg
+ensure don-ui
+ensure Don-drugscale
+\`\`\`
+
+5. Optional: give admins access to \`/scaleadmin\`:
+
+\`\`\`cfg
+add_ace group.admin don_drugscale.admin allow
+\`\`\`
+
+6. Fully restart the server (not just the resource) so the scale prop streams in.
+
+> [!WARNING] Don't rename the \`Don-drugscale\` folder. Escrow and the ox_inventory export both depend on the name.
+
+## Items
+
+| Your setup | File | Where it goes |
+|---|---|---|
+| ox_inventory (Qbox, ESX + ox, standalone) | \`install/ox_inventory_items.lua\` | \`ox_inventory/data/items.lua\` |
+| QBCore (qb-inventory, ps-inventory) | \`install/qb_shared_items.lua\` | \`qb-core/shared/items.lua\` |
+| ESX without ox_inventory | \`install/esx_items.sql\` | Run on your database |
+
+Item names: \`digital_scale\`, \`empty_baggie\`, \`weed_ounce\`, \`weed_eighth\`, \`coke_brick\`, \`coke_baggy\`, \`meth_tray\`, \`meth_bag\`, \`crack_cookie\`, \`crack_rock\`, \`shrooms_ounce\`, \`shrooms_eighth\`.
+
+## Usable scale item
+
+On QBCore, Qbox and ESX the scale item registers automatically. On **standalone ox_inventory only**, keep this line on the \`digital_scale\` item:
+
+\`\`\`lua
+server = { export = 'Don-drugscale.useScale' },
+\`\`\`
+
+> [!WARNING] On Qbox or ESX, remove that line or the item registers twice.
+`
+            },
+            {
+              id: "don-drugscale-update",
+              title: "How to update",
+              body: `
+# How to update
+
+1. Back up \`config.lua\`, \`drugs.json\` and \`drugs_deleted.json\`. The two JSON files hold the drugs your admins made in game.
+2. Download the new version from Keymaster.
+3. Replace the old folder, then copy your \`config.lua\` and both JSON files back in.
+4. Check the changelog (\`CHANGELOG.md\`) for new config options and add them.
+5. Fully restart the server.
+`
+            },
+            {
+              id: "don-drugscale-config",
+              title: "Configuration",
+              body: `
+# Configuration
+
+Everything is set in \`config.lua\`. Drugs are managed in game with \`/scaleadmin\` after the first start.
+
+- [Config](#/don-drugscale-config-main): framework, items, prop, limits, shop
+- [Drugs](#/don-drugscale-config-drugs): the starting drug list and how it is saved
+`,
+              children: [
+                {
+                  id: "don-drugscale-config-main",
+                  title: "Config",
+                  body: `
+# Config
+
+\`\`\`lua
+Config.Framework = 'auto'      -- 'auto' | 'qbx' | 'qb' | 'esx' | 'standalone'
+Config.Inventory = 'auto'      -- 'auto' | 'ox' | 'qb' | 'esx'
+Config.Target    = 'auto'      -- 'auto' | 'ox_target' | 'qb-target'
+
+Config.Items = {
+    scale  = 'digital_scale',
+    baggie = 'empty_baggie',
+}
+\`\`\`
+
+## Options
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Framework\` | \`'auto'\` | Your framework; detected automatically |
+| \`Config.Inventory\` | \`'auto'\` | Uses ox_inventory if it's running |
+| \`Config.Target\` | \`'auto'\` | ox_target or qb-target |
+| \`Config.Items\` | \`digital_scale\`, \`empty_baggie\` | Scale and baggie item names |
+| \`Config.ScaleProp\` | \`prop_dscale\` | The custom scale model |
+| \`Config.FallbackProp\` | \`bkr_prop_coke_scale_01\` | GTA prop used if the custom one can't load; \`false\` to disable |
+| \`Config.TargetZoneRadius\` | \`0.35\` | Size of the third-eye zone on each scale, in metres |
+| \`Config.PlaceDistance\` | \`2.5\` | Max distance from the player when placing, in metres |
+| \`Config.InteractDistance\` | \`2.0\` | Third-eye distance, in metres |
+| \`Config.MaxScalesPerPlayer\` | \`1\` | Placed scales per player |
+| \`Config.OnlyOwnerCanPickup\` | \`true\` | Only the owner can pick a scale up |
+| \`Config.RemoveScalesOnDisconnect\` | \`false\` | Delete a player's scales when they leave |
+| \`Config.MinSealInterval\` | \`1200\` | Minimum ms between seals (anti-spam) |
+| \`Config.MaxUnitsPerBatch\` | \`10\` | Bulk units per batch |
+| \`Config.Admin\` | \`/scaleadmin\` | Command name, ace and admin groups |
+| \`Config.Shop\` | enabled | Ped, location, blip, account, items and prices; \`enabled = false\` to use your own shops |
+`
+                },
+                {
+                  id: "don-drugscale-config-drugs",
+                  title: "Drugs",
+                  body: `
+# Drugs
+
+\`Config.Products\` is only the starting list. On first start it is copied to \`drugs.json\`, and from then on you manage drugs in game with [/scaleadmin](#/don-drugscale-admin).
+
+| Drug | Bulk item (grams) | Bagged item | Bag weight ± zone | Look |
+|---|---|---|---|---|
+| Weed | \`weed_ounce\` (28 g) | \`weed_eighth\` | 3.50 ± 0.10 g | Buds |
+| Cocaine | \`coke_brick\` (50 g) | \`coke_baggy\` | 1.00 ± 0.05 g | Powder |
+| Meth | \`meth_tray\` (20 g) | \`meth_bag\` | 0.50 ± 0.04 g | Crystal |
+| Crack | \`crack_cookie\` (28 g) | \`crack_rock\` | 0.50 ± 0.05 g | Rocks |
+| Shrooms | \`shrooms_ounce\` (28 g) | \`shrooms_eighth\` | 3.50 ± 0.15 g | Shrooms |
+
+New defaults added to the config later are merged in, but drugs an admin deleted stay deleted (tracked in \`drugs_deleted.json\`).
+
+> [!TIP] To reset to the config, delete \`drugs.json\` and \`drugs_deleted.json\` and restart the resource.
+`
+                }
+              ]
+            },
+            {
+              id: "don-drugscale-features",
+              title: "Commands & controls",
+              body: `
+# Commands & controls
+
+## Commands
+
+| Command | Permission | What it does |
+|---|---|---|
+| \`/scaleadmin\` | Admin | Opens the admin tablet |
+
+## How players use it
+
+1. Buy a **Digital Scale** and **Zip Baggies** from the Hardware Supply ped (YouTool, Senora Fwy by default).
+2. Use the scale from the inventory, aim at a flat surface, scroll to rotate and press **E** to place it.
+3. Third-eye the scale and choose **Use Scale** or **Pick Up Scale**.
+4. Choose a drug and how many bulk units to break down, then bag it.
+
+## Bagging keys
+
+| Key | Action |
+|---|---|
+| \`T\` | Tare the fresh baggie (skip it and the bag is rejected) |
+| \`Space\` (hold) | Pour until the bar lands in the green zone |
+| \`Q\` | Pinch some off if you went over |
+| \`E\` | Seal the bag (lights up when you're in the zone) |
+| \`Esc\` / Finish | Stop; whole leftover bulk units are returned |
+
+> [!TIP] Players can drag the scale by its lid and resize it from the hover toolbar. Their layout is saved on their PC.
+`
+            },
+            {
+              id: "don-drugscale-admin",
+              title: "Admin tablet",
+              body: `
+# Admin tablet
+
+Open it with \`/scaleadmin\`. Every change saves to \`drugs.json\` and applies straight away.
+
+- **Drugs tab:** search, filter and toggle drugs on or off
+- **Editor:** name, ID, colour, look, bulk and bagged items, grams, green-zone size and pour speed, with a live preview of the bar, difficulty, bags per unit and fill time
+- **Item checks:** item names autocomplete from your inventory and show ✓ or ✗
+- **Tools tab:** give yourself a scale, baggies or any drug item for testing; every give is logged in the server console
+- **Shortcuts:** \`Ctrl+S\` saves, \`Esc\` closes (it asks first if there are unsaved changes)
+
+## Who is an admin
+
+- Players with the \`don_drugscale.admin\` ace
+- Players with the \`command\` ace, while \`Config.Admin.allowCommandAce = true\`
+- QBCore permissions, ESX groups or Qbox aces listed in \`Config.Admin.groups\`
+
+> [!NOTE] The tablet grants nothing by itself. The server re-checks admin permission on every action.
+`
+            },
+            {
+              id: "don-drugscale-integrations",
+              title: "Integrations",
+              body: `
+# Integrations
+
+The script detects these automatically. To support something else, edit \`client/bridge.lua\` or \`server/bridge.lua\` (both are open in the escrowed version).
+
+| Type | Supported |
+|---|---|
+| Framework | QBCore, Qbox, ESX, standalone (ox_inventory) |
+| Inventory | ox_inventory, qb-inventory, ps-inventory, ESX default |
+| Target | ox_target, qb-target |
+| UI | don-ui |
+
+## Server export
+
+| Export | Use |
+|---|---|
+| \`exports['Don-drugscale']:useScale\` | Usable-item handler for standalone ox_inventory (set on the item, don't call it yourself) |
+`
+            },
+            {
+              id: "don-drugscale-faq",
+              title: "FAQ & troubleshooting",
+              body: `
+# FAQ & troubleshooting
+
+### Yellow "Using the fallback scale prop" message in F8
+The custom prop didn't load. Check that \`stream/prop_dscale.ydr\` and \`stream/prop_dscale.ytyp\` exist and that no other resource streams \`prop_dscale\`, then fully restart the server.
+
+### No "Use Scale" option
+Start ox_target or qb-target **before** Don-drugscale in \`server.cfg\`.
+
+### Using the scale item does nothing
+On QBCore, Qbox or ESX, check the item is defined. On standalone ox_inventory, keep the \`server = { export = ... }\` line on the item.
+
+### The scale item fires twice
+You're on Qbox or ESX with the ox export line still on the item. Remove it.
+
+### Bags are rejected even in the green zone
+Tare first (\`T\`) with the empty baggie on the scale.
+
+### Baggies don't count
+\`Config.Items.baggie\` must match the item name in your inventory.
+
+### "/scaleadmin" says I'm not allowed
+Add \`add_ace group.admin don_drugscale.admin allow\` to \`server.cfg\`.
+
+### Item images are missing
+Copy \`install/images/*.png\` into your inventory's image folder.
+
+### Can I use a different scale prop?
+Yes. Set \`Config.ScaleProp\` to any prop. If it has collision, also set \`Config.PropHasCollision = true\`.
+`
+            }
+          ]
+        },
+        {
           id: "don_example",
           title: "don_example",
           tag: "example",
@@ -602,16 +878,268 @@ Make sure \`ensure don_example\` comes **before** the script calling the export 
       title: "Free resources",
       pages: [
         {
-          id: "don_free_example",
-          title: "don_free_example",
-          tag: "example",
+          id: "don-ui",
+          title: "don-ui",
           body: `
-# don_free_example
+# don-ui
 
-> [!WARNING] Example content. Replace or delete this in content.js.
+The shared UI used by every Don Scripts resource: notifications, menus, input forms, confirm boxes, progress bars and text prompts, all in one look. Change the theme once and every Don Scripts resource follows it.
 
-A free script. Download it from our GitHub or Discord, drop it in \`resources\`, and add \`ensure don_free_example\` to \`server.cfg\`.
+## What's included
+
+| Component | Used for |
+|---|---|
+| Notify | Toasts with a title, text, type and icon |
+| Text UI | A key prompt on screen, e.g. "[E] Use Scale" |
+| Progress | Timed actions with an optional animation, cancellable |
+| Menu | Lists with search, icons and right-side values |
+| Input | Forms: text, number, select, textarea, checkbox, password |
+| Confirm | Yes / no dialogs, with a danger style |
+| Theme | One theme (size, colours, glass) shared with every script's own screens |
+
+## Requirements
+
+None. don-ui is standalone and works with any framework.
+
+> [!NOTE] Scripts that use don-ui list it as a dependency, so \`ensure don-ui\` must come **before** them in \`server.cfg\`.
+`,
+          children: [
+            {
+              id: "don-ui-install",
+              title: "Installation",
+              body: `
+# Installation
+
+1. Download **don-ui** and put the \`don-ui\` folder in your resources.
+2. Add it to \`server.cfg\` **above** every Don Scripts resource:
+
+\`\`\`cfg
+ensure don-ui
+ensure Don-drugscale
+\`\`\`
+
+3. Restart the server.
+
+> [!WARNING] Keep the folder name \`don-ui\`. Other scripts call it by that name, for example \`exports['don-ui']\` and \`nui://don-ui/web/style.css\`.
 `
+            },
+            {
+              id: "don-ui-config",
+              title: "Configuration",
+              body: `
+# Configuration
+
+Settings live in \`don-ui/config.lua\`. Every script that uses don-ui picks them up, including scripts with their own screens.
+
+| Setting | What it does |
+|---|---|
+| \`Config.Scale\` | Size of the whole UI. Everything is sized in \`rem\`, so this scales menus, notifications and script screens together |
+| \`Config.Glass\` | Turns on the frosted-glass look (see-through panels with blur) |
+| Notification position | Where notifications appear on screen |
+| Colours | The theme colours, including the accent |
+| Progress style | How progress bars look |
+
+> [!TIP] To change the accent colour everywhere, edit \`--accent\` in \`don-ui/web/style.css\`. Every Don Scripts screen follows it.
+
+Scripts read these settings with \`exports['don-ui']:GetTheme()\` (see [Client API](#/don-ui-client)).
+`
+            },
+            {
+              id: "don-ui-client",
+              title: "Client API",
+              body: `
+# Client API
+
+Get the exports once at the top of a client file:
+
+\`\`\`lua
+local UI = exports['don-ui']
+\`\`\`
+
+> [!WARNING] **Menu**, **Input**, **Confirm** and **Progress** wait for the player. Call them inside a \`CreateThread\`, an event handler or a command. In ox_target / qb-target \`onSelect\` callbacks, wrap them in \`CreateThread\`.
+
+## Exports
+
+| Export | Returns |
+|---|---|
+| \`Notify(data)\` or \`Notify('text')\` | nothing |
+| \`ShowTextUI(text, key)\` / \`HideTextUI()\` | nothing |
+| \`Progress(data)\` | \`true\` if finished, \`false\` if cancelled (waits) |
+| \`CancelProgress()\` | nothing |
+| \`Menu(data)\` | the chosen \`value\`, or \`nil\` (waits) |
+| \`Input(data)\` | a table of answers by field \`name\`, or \`nil\` (waits) |
+| \`Confirm(data)\` | \`true\` or \`false\` (waits) |
+| \`Close()\` | nothing; closes an open menu, input or confirm |
+| \`GetTheme()\` | \`{ scale, notifyPosition, colors, glass, progressStyle }\` |
+| \`SetNotifyOffset(rem)\` | nothing; moves right-side notifications left |
+
+## Notify
+
+\`\`\`lua
+UI:Notify({ title = 'Garage', description = 'Vehicle stored.', type = 'success', icon = 'car', duration = 5000 })
+UI:Notify('Short message')
+\`\`\`
+
+Types: \`info\`, \`success\`, \`warning\`, \`error\`, \`brand\`.
+
+Icons: \`info\`, \`success\`, \`check\`, \`warning\`, \`alert\`, \`error\`, \`bell\`, \`edit\`, \`clock\`, \`key\`, \`lock\`, \`unlock\`, \`user\`, \`users\`, \`car\`, \`flask\`, \`box\`, \`cash\`, \`chat\`, \`home\`, \`map\`, \`cog\`, \`trash\`, \`plus\`, \`arrow\`, \`back\`, \`star\`, \`gun\`, \`phone\`, \`shield\`.
+
+## Text UI
+
+\`\`\`lua
+UI:ShowTextUI('Open the door', 'E')   -- key shown in a box
+UI:ShowTextUI('Aim at a flat surface', false)  -- no key
+UI:HideTextUI()
+\`\`\`
+
+## Progress
+
+\`\`\`lua
+CreateThread(function()
+    local done = UI:Progress({
+        label = 'Repairing', duration = 5000, canCancel = true,
+        disableMove = true, disableCombat = true,
+        anim = { dict = 'mini@repair', clip = 'fixing_a_ped', flag = 49 },
+    })
+    if done then print('finished') else print('cancelled') end
+end)
+\`\`\`
+
+## Menu
+
+\`\`\`lua
+CreateThread(function()
+    local choice = UI:Menu({
+        title = 'Shop', subtitle = 'Pick an item', search = true,
+        items = {
+            { label = 'Water', description = 'Fresh bottle', icon = 'box', value = 'water', right = '$5' },
+            { label = 'Lockpick', icon = 'key', value = 'lockpick', right = '$150', arrow = true },
+            { label = 'Sold out', value = 'none', disabled = true },
+        },
+    })
+    if choice then print('picked', choice) end
+end)
+\`\`\`
+
+## Input
+
+\`\`\`lua
+CreateThread(function()
+    local data = UI:Input({
+        title = 'Send money', submit = 'Send', cancel = 'Cancel',
+        fields = {
+            { type = 'number', name = 'amount', label = 'Amount', required = true, min = 1, max = 5000, default = 100 },
+            { type = 'select', name = 'account', label = 'From', options = { { label = 'Cash', value = 'cash' }, { label = 'Bank', value = 'bank' } } },
+            { type = 'textarea', name = 'note', label = 'Note', placeholder = 'Optional' },
+        },
+    })
+    if data then print(data.amount, data.account, data.note) end
+end)
+\`\`\`
+
+Field types: \`text\`, \`number\`, \`select\`, \`textarea\`, \`checkbox\`, \`password\`. Each field takes \`type\`, \`name\`, \`label\`, and optionally \`required\`, \`default\`, \`min\`, \`max\`, \`placeholder\`, \`description\` and \`options\`.
+
+## Confirm
+
+\`\`\`lua
+CreateThread(function()
+    local yes = UI:Confirm({ title = 'Delete vehicle?', message = 'This cannot be undone.', confirm = 'Delete', cancel = 'Keep', danger = true })
+    if yes then print('deleted') end
+end)
+\`\`\`
+`
+            },
+            {
+              id: "don-ui-server",
+              title: "Server API",
+              body: `
+# Server API
+
+Send a notification to a player from the server:
+
+\`\`\`lua
+TriggerClientEvent('don-ui:notify', source, {
+    title = 'Bank',
+    description = 'You received $500.',
+    type = 'success',
+})
+\`\`\`
+
+It takes the same fields as the client \`Notify\`.
+
+> [!TIP] Keep your server in charge. Use don-ui to show results, but check permissions, distances, item counts and prices on the server.
+`
+            },
+            {
+              id: "don-ui-theming",
+              title: "Theming your own screens",
+              body: `
+# Theming your own screens
+
+A script with its own NUI page can match don-ui so the whole server looks the same.
+
+## 1. Load the theme in your HTML
+
+\`\`\`html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="nui://don-ui/web/style.css">
+<script src="nui://don-ui/web/theme.js"><\/script>
+\`\`\`
+
+## 2. Pass the theme when you open the screen
+
+\`\`\`lua
+SendNUIMessage({ action = 'open', theme = exports['don-ui']:GetTheme() })
+\`\`\`
+
+\`\`\`js
+window.addEventListener('message', ({ data }) => {
+  if (data.action === 'open') DonTheme.apply(data.theme);
+});
+\`\`\`
+
+## 3. Use the tokens and classes
+
+| Token | Use |
+|---|---|
+| \`--ink\`, \`--ink-2\`, \`--ink-3\` | Backgrounds, darkest to lightest |
+| \`--line\` | Borders |
+| \`--text\`, \`--muted\` | Text colours |
+| \`--accent\`, \`--accent-dark\` | Brand colour |
+| \`--panel\` | Panel background |
+| \`--success\`, \`--warning\`, \`--error\`, \`--info\` | Status colours |
+| \`--sans\`, \`--mono\` | Fonts |
+
+For see-through versions use the \`-rgb\` tokens, for example \`rgba(var(--accent-rgb), .3)\`.
+
+Ready-made classes: \`.panel-head\`, \`.mark\`, \`.head-text\`, \`.x-btn\`, \`.btn.primary\`, \`.btn.ghost\`, \`kbd\`, \`.panel-foot\`.
+
+> [!NOTE] Size everything in \`rem\` so \`Config.Scale\` resizes your screen too, and add \`html.glass\` rules if you want your screen to follow the glass setting.
+`
+            },
+            {
+              id: "don-ui-faq",
+              title: "FAQ & troubleshooting",
+              body: `
+# FAQ & troubleshooting
+
+### "No such export Notify in resource don-ui"
+don-ui isn't started, or it starts after the script. Put \`ensure don-ui\` above it in \`server.cfg\`.
+
+### A menu or input never opens
+It was called outside a thread. Wrap the call in \`CreateThread\`, especially inside target \`onSelect\` callbacks.
+
+### My script's screen doesn't match the theme
+Check that it loads \`nui://don-ui/web/style.css\` and \`theme.js\`, and calls \`DonTheme.apply(theme)\` with the result of \`GetTheme()\`.
+
+### Notifications cover my script's panel
+Call \`UI:SetNotifyOffset(rem)\` while your panel is open, and \`UI:SetNotifyOffset(0)\` when it closes.
+
+### Can I use don-ui with ox_lib or qb-menu installed?
+Yes. They don't conflict. Don Scripts resources just use don-ui instead.
+`
+            }
+          ]
         }
       ]
     }
@@ -771,7 +1299,8 @@ A free script. Download it from our GitHub or Discord, drop it in \`resources\`,
         var ordered = /^\d+\./.test(t), items = [];
         while (i < lines.length && /^(-|\*|\d+\.)\s+/.test(lines[i].trim())) { items.push(lines[i].trim().replace(/^(-|\*|\d+\.)\s+/, '')); i++; }
         var tag = ordered ? 'ol' : 'ul';
-        html += '<' + tag + '>' + items.map(function (it) { return '<li>' + inline(it) + '</li>'; }).join('') + '</' + tag + '>';
+        var start = ordered ? parseInt(t, 10) : 1;
+        html += '<' + tag + (ordered && start > 1 ? ' start="' + start + '"' : '') + '>' + items.map(function (it) { return '<li>' + inline(it) + '</li>'; }).join('') + '</' + tag + '>';
         continue;
       }
       para.push(t); i++;
