@@ -212,8 +212,8 @@ a:hover { text-decoration: underline; }
 //
 //  Inside a body, write a backtick ` as \`  (the examples already do).
 //
-//  ADD A SCRIPT: copy the whole "ds_example" block under Paid resources,
-//  paste it below, and rename every id (e.g. ds_garage, ds_garage-install).
+//  ADD A SCRIPT: copy the whole "don_example" block under Paid resources,
+//  paste it below, and rename every id (e.g. don_garage, don_garage-install).
 // ======================================================================
 window.DOCS = {
   title: "Don Scripts Docs",
@@ -267,7 +267,7 @@ Add the script to \`server.cfg\` **after** its dependencies:
 \`\`\`cfg
 ensure ox_lib
 ensure oxmysql
-ensure ds_example
+ensure don_example
 \`\`\`
 
 > [!WARNING] Don't rename the resource folder. Escrowed scripts stop working if the name changes.
@@ -355,17 +355,17 @@ Open a ticket in our Discord with the script name, your framework, and the full 
 
     // ------------------------------------------------------------------
     //  PAID RESOURCES — one folder per script.
-    //  "ds_example" below is EXAMPLE CONTENT: replace it with a real script.
+    //  "don_example" below is EXAMPLE CONTENT: replace it with a real script.
     // ------------------------------------------------------------------
     {
       title: "Paid resources",
       pages: [
         {
-          id: "ds_example",
-          title: "ds_example",
+          id: "don_example",
+          title: "don_example",
           tag: "example",
           body: `
-# ds_example
+# don_example
 
 > [!WARNING] This is example content that shows the layout. Replace it with your real script in content.js.
 
@@ -395,18 +395,18 @@ A short description of what the script does and why players will like it.
 `,
           children: [
             {
-              id: "ds_example-install",
+              id: "don_example-install",
               title: "Installation",
               body: `
 # Installation
 
-1. Download **ds_example** from Keymaster.
+1. Download **don_example** from Keymaster.
 2. Drop the folder into \`resources/[ds]\`.
-3. Import \`install/ds_example.sql\` into your database.
+3. Import \`install/don_example.sql\` into your database.
 4. Add to \`server.cfg\`:
 
 \`\`\`cfg
-ensure ds_example
+ensure don_example
 \`\`\`
 
 5. Restart your server.
@@ -415,7 +415,7 @@ ensure ds_example
 `
             },
             {
-              id: "ds_example-update",
+              id: "don_example-update",
               title: "How to update",
               body: `
 # How to update
@@ -428,19 +428,19 @@ ensure ds_example
 `
             },
             {
-              id: "ds_example-config",
+              id: "don_example-config",
               title: "Configuration",
               body: `
 # Configuration
 
 Settings are split into a few files inside \`config/\`. Pick a page below or from the sidebar.
 
-- [Config](#/ds_example-config-main): framework, language, debug
-- [Locations](#/ds_example-config-locations): where the script can be used
+- [Config](#/don_example-config-main): framework, language, debug
+- [Locations](#/don_example-config-locations): where the script can be used
 `,
               children: [
                 {
-                  id: "ds_example-config-main",
+                  id: "don_example-config-main",
                   title: "Config",
                   body: `
 # Config
@@ -468,7 +468,7 @@ Config.Debug = false
 `
                 },
                 {
-                  id: "ds_example-config-locations",
+                  id: "don_example-config-locations",
                   title: "Locations",
                   body: `
 # Locations
@@ -495,7 +495,7 @@ Config.Locations = {
               ]
             },
             {
-              id: "ds_example-features",
+              id: "don_example-features",
               title: "Commands & keybinds",
               body: `
 # Commands & keybinds
@@ -516,11 +516,11 @@ Config.Locations = {
 `
             },
             {
-              id: "ds_example-api",
+              id: "don_example-api",
               title: "API",
               children: [
                 {
-                  id: "ds_example-api-client",
+                  id: "don_example-api-client",
                   title: "Client",
                   body: `
 # Client API
@@ -529,21 +529,21 @@ Config.Locations = {
 
 \`\`\`lua
 -- Open the menu
-exports.ds_example:openMenu()
+exports.don_example:openMenu()
 
 -- Returns true if the menu is open
-local isOpen = exports.ds_example:isOpen()
+local isOpen = exports.don_example:isOpen()
 \`\`\`
 
 ## Events
 
 | Event | Arguments |
 |---|---|
-| \`ds_example:opened\` | none |
+| \`don_example:opened\` | none |
 `
                 },
                 {
-                  id: "ds_example-api-server",
+                  id: "don_example-api-server",
                   title: "Server",
                   body: `
 # Server API
@@ -552,20 +552,20 @@ local isOpen = exports.ds_example:isOpen()
 
 \`\`\`lua
 -- Give a player access
-exports.ds_example:grantAccess(source)
+exports.don_example:grantAccess(source)
 \`\`\`
 
 ## Events
 
 | Event | Arguments |
 |---|---|
-| \`ds_example:used\` | \`source\`, \`data\` |
+| \`don_example:used\` | \`source\`, \`data\` |
 `
                 }
               ]
             },
             {
-              id: "ds_example-integrations",
+              id: "don_example-integrations",
               title: "Integrations",
               body: `
 # Integrations
@@ -581,16 +581,16 @@ The script detects these automatically. To use something else, edit the matching
 `
             },
             {
-              id: "ds_example-faq",
+              id: "don_example-faq",
               title: "FAQ & troubleshooting",
               body: `
 # FAQ & troubleshooting
 
 ### The blip doesn't show
-Check that \`blip\` is set for that location in [Locations](#/ds_example-config-locations).
+Check that \`blip\` is set for that location in [Locations](#/don_example-config-locations).
 
 ### "No such export openMenu"
-Make sure \`ensure ds_example\` comes **before** the script calling the export in \`server.cfg\`.
+Make sure \`ensure don_example\` comes **before** the script calling the export in \`server.cfg\`.
 `
             }
           ]
@@ -602,15 +602,15 @@ Make sure \`ensure ds_example\` comes **before** the script calling the export i
       title: "Free resources",
       pages: [
         {
-          id: "ds_free_example",
-          title: "ds_free_example",
+          id: "don_free_example",
+          title: "don_free_example",
           tag: "example",
           body: `
-# ds_free_example
+# don_free_example
 
 > [!WARNING] Example content. Replace or delete this in content.js.
 
-A free script. Download it from our GitHub or Discord, drop it in \`resources\`, and add \`ensure ds_free_example\` to \`server.cfg\`.
+A free script. Download it from our GitHub or Discord, drop it in \`resources\`, and add \`ensure don_free_example\` to \`server.cfg\`.
 `
         }
       ]
@@ -827,7 +827,7 @@ A free script. Download it from our GitHub or Discord, drop it in \`resources\`,
     res.forEach(function (s) {
       if (!s.pages.length) return;
       h += '<h2 class="home-h">' + esc(s.title) + '</h2><div class="res-grid">' + s.pages.map(function (p) {
-        return '<a class="res-card" href="#/' + esc(p.id) + '"><i>' + esc((p.title.replace(/^ds_/, '')[0] || '?').toUpperCase()) + '</i><span>' + esc(p.title) + '</span>' + (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '</a>';
+        return '<a class="res-card" href="#/' + esc(p.id) + '"><i>' + esc((p.title.replace(/^don_/, '')[0] || '?').toUpperCase()) + '</i><span>' + esc(p.title) + '</span>' + (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '</a>';
       }).join('') + '</div>';
     });
     if (guides.length) {
