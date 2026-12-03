@@ -212,8 +212,8 @@ a:hover { text-decoration: underline; }
 //
 //  Inside a body, write a backtick ` as \`  (the examples already do).
 //
-//  ADD A SCRIPT: copy the whole "don_example" block under Paid resources,
-//  paste it below, and rename every id (e.g. don_garage, don_garage-install).
+//  ADD A SCRIPT: copy the whole "don-chat" block under Paid resources,
+//  paste it below, and rename every id (e.g. don-garage, don-garage-install).
 // ======================================================================
 window.DOCS = {
   title: "Don Scripts Docs",
@@ -265,9 +265,8 @@ Unzip the folder into your \`resources\` directory. Keep the folder name exactly
 Add the script to \`server.cfg\` **after** its dependencies:
 
 \`\`\`cfg
-ensure ox_lib
-ensure oxmysql
-ensure don_example
+ensure don-ui
+ensure Don-drugscale
 \`\`\`
 
 > [!WARNING] Don't rename the resource folder. Escrowed scripts stop working if the name changes.
@@ -355,7 +354,6 @@ Open a ticket in our Discord with the script name, your framework, and the full 
 
     // ------------------------------------------------------------------
     //  PAID RESOURCES — one folder per script.
-    //  "don_example" below is EXAMPLE CONTENT: replace it with a real script.
     // ------------------------------------------------------------------
     {
       title: "Paid resources",
@@ -637,236 +635,437 @@ Yes. Set \`Config.ScaleProp\` to any prop. If it has collision, also set \`Confi
           ]
         },
         {
-          id: "don_example",
-          title: "don_example",
-          tag: "example",
+          id: "don-chat",
+          title: "don-chat",
           body: `
-# don_example
+# don-chat
 
-> [!WARNING] This is example content that shows the layout. Replace it with your real script in content.js.
-
-A short description of what the script does and why players will like it.
+A drop-in replacement for the default FiveM chat, built for roleplay. Every message is its own card with the player's name, server ID and job tag, and staff and server alerts stand out with their own colours and icons. It uses the normal chat events, so your other scripts keep working with no changes.
 
 ## Features
 
-- Feature one, in a short line
-- Feature two, in a short line
-- Fully configurable in \`config.lua\`
-- Translatable through \`locales/\`
+- **Card-style messages** with name, server ID and a coloured job tag
+- **/me with a radius.** Only players nearby and in the same instance see it, in chat and as text above the head. Shows the character name.
+- **Anonymous /vpn.** Messages go to the whole city under the name "VPN". Optional required item and cooldown. The real sender is logged for staff.
+- **lb-phone Birdy posts in chat** with the poster's profile picture, name, @username and verified tick
+- **txAdmin ban and kick alerts** sent to everyone, with optional reason, length and admin name
+- **Community service alerts** with the character name, number of tasks and reason. Don-punishments sends them automatically, and any script can trigger them ([how](#/don-chat-integrations))
+- **Discord logs** for chat, /me, /vpn (with the real sender), Birdy posts, bans, kicks, community service and staff actions. Each log can go to its own channel. Logs are queued so a busy chat won't get your webhook rate-limited
+- **In-game announcement panel** (\`/chatpanel\`) for timed messages: add, edit, recolour, reorder and send them right away, with a live preview and no restart
+- **OOC on/off and proximity chat** in the config
+- **Command suggestions** with descriptions and parameters as you type
+- **Fully configurable** position, size, height, colours, cooldowns and message lengths
+- **Matches don-ui.** Uses the same colours, fonts, size and glass mode as every other Don Scripts UI
 
 ## Requirements
 
 | Resource | Required | Notes |
 |---|---|---|
-| ox_lib | Yes | Latest release |
-| oxmysql | Yes | |
-| ESX / QBCore / Qbox | One of them | Set in \`Config.Framework\` |
+| don-ui | Yes | Shared UI library. Start it **before** don-chat |
+| OneSync | Yes | Needed for the /me radius and proximity chat |
+| lb-phone | Optional | Birdy posts in chat |
+| txAdmin | Optional | Ban and kick alerts |
+| ox_inventory or ESX | Optional | Only if /vpn needs an item |
 
-## Performance
+## Frameworks
 
-| State | Resmon |
+| Feature | Supported |
 |---|---|
-| Idle | 0.00 ms |
-| In use | 0.01–0.03 ms |
+| Character names | ESX, QBCore, Qbox (falls back to the FiveM name) |
+| Job tags and staff groups | ESX. Staff can also be set with an ACE permission on any framework |
 `,
           children: [
             {
-              id: "don_example-install",
+              id: "don-chat-install",
               title: "Installation",
               body: `
 # Installation
 
-1. Download **don_example** from Keymaster.
-2. Drop the folder into \`resources/[ds]\`.
-3. Import \`install/don_example.sql\` into your database.
-4. Add to \`server.cfg\`:
+1. Download **don-chat** and put the \`don-chat\` folder in your resources.
+2. In \`server.cfg\`, **remove** \`ensure chat\` and any \`chat-theme-*\` line.
+3. Add don-chat **after don-ui** and **before** the resources that send chat messages (for example before \`es_extended\`):
 
 \`\`\`cfg
-ensure don_example
+ensure don-ui
+ensure don-chat
 \`\`\`
 
-5. Restart your server.
+4. Paste your Discord webhook into \`config_discord.lua\` (see [Discord logs](#/don-chat-config-discord)).
+5. Give staff access to the announcement panel:
 
-> [!TIP] Items for ox_inventory are in \`install/items.lua\`. Paste them into \`ox_inventory/data/items.lua\`.
+\`\`\`cfg
+add_ace group.admin custom_chat.admin allow
+\`\`\`
+
+6. Restart the server.
+
+> [!NOTE] don-chat tells FiveM it **provides** \`chat\`, so resources that depend on the default chat start fine without it.
+
+> [!WARNING] Keep the folder name \`don-chat\`. Other scripts call it by that name, for example \`exports['don-chat']:alert(...)\`.
 `
             },
             {
-              id: "don_example-update",
+              id: "don-chat-update",
               title: "How to update",
               body: `
 # How to update
 
-1. Back up your \`config.lua\` and \`locales/\` folder.
-2. Download the new version from Keymaster.
-3. Replace the old folder, then copy your config back in.
-4. Check the changelog for new config options and add them.
-5. Run any new \`.sql\` files from \`install/updates/\`.
+1. Back up \`config.lua\`, \`config_discord.lua\` and \`automessages.json\`. The JSON file holds the announcements your staff made in game.
+2. Download the new version.
+3. Replace the old folder, then copy those three files back in.
+4. Check the changelog for new config options and add them to your \`config.lua\`.
+5. Restart the server.
 `
             },
             {
-              id: "don_example-config",
+              id: "don-chat-config",
               title: "Configuration",
               body: `
 # Configuration
 
-Settings are split into a few files inside \`config/\`. Pick a page below or from the sidebar.
+Settings are split across two files. Pick a page below or from the sidebar.
 
-- [Config](#/don_example-config-main): framework, language, debug
-- [Locations](#/don_example-config-locations): where the script can be used
+- [Config](#/don-chat-config-main): chat, look, OOC, proximity, name and tags
+- [Features](#/don-chat-config-features): /me, /vpn, Birdy, alerts and announcements
+- [Discord logs](#/don-chat-config-discord): webhooks, in the server-only \`config_discord.lua\`
 `,
               children: [
                 {
-                  id: "don_example-config-main",
+                  id: "don-chat-config-main",
                   title: "Config",
                   body: `
 # Config
 
 \`\`\`lua
-Config = {}
+Config.OpenKey = 't'
+Config.MaxLength = 256
+Config.Cooldown = 700
 
--- 'esx', 'qb' or 'qbox'
-Config.Framework = 'qb'
+Config.OOC = { enabled = true, disabledMessage = 'OOC chat is turned off. Use /me or the phone to talk.' }
+Config.Proximity = { enabled = true, distance = 10.0 }
 
--- Language file to use from /locales
-Config.Locale = 'en'
-
--- Show debug zones and prints
-Config.Debug = false
+Config.Position = { anchor = 'top-left', offsetX = '2.5%', offsetY = '22%' }
+Config.Size = 1.15
 \`\`\`
 
-## Options
+## Chat
 
-| Option | Type | Default | What it does |
-|---|---|---|---|
-| \`Config.Framework\` | string | \`'qb'\` | Which framework your server uses |
-| \`Config.Locale\` | string | \`'en'\` | Language file from \`locales/\` |
-| \`Config.Debug\` | boolean | \`false\` | Shows zones and extra prints |
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.OpenKey\` | \`'t'\` | Key that opens the chat. Players can rebind it in Settings > Key Bindings > FiveM |
+| \`Config.ToggleCommand\` | \`'togglechat'\` | Hides or shows the chat |
+| \`Config.ClearCommand\` | \`'clear'\` | Clears your own chat window |
+| \`Config.MaxLength\` | \`256\` | Max characters per message |
+| \`Config.Cooldown\` | \`700\` | ms between messages (\`0\` = off) |
+| \`Config.NameSource\` | \`'fivem'\` | \`'fivem'\` name or \`'esx'\` character name on normal messages |
+| \`Config.JoinLeaveMessages\` | \`false\` | "X joined." / "X left." messages |
+| \`Config.PlayerColorCodes\` | \`true\` | Lets players colour their text with \`^1\` … \`^9\` |
+| \`Config.UseMessageColors\` | \`true\` | Uses the colour scripts send with a message |
+
+## OOC and proximity
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.OOC.enabled\` | \`true\` | \`false\` = typed messages aren't shown to anyone. Commands like /me and /vpn still work |
+| \`Config.OOC.disabledMessage\` | | Notice the player gets while OOC is off |
+| \`Config.Proximity.enabled\` | \`true\` | Normal messages only reach players nearby |
+| \`Config.Proximity.distance\` | \`10.0\` | Proximity range in metres |
+
+## Name line and tags
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.NamePrefix\` | \`'@'\` | Text before the name (\`''\` for none) |
+| \`Config.ShowId\` | \`true\` | Server ID after the name |
+| \`Config.Tag.source\` | \`'job'\` | \`'job'\` = job label, \`'group'\` = permission group. Needs ESX |
+| \`Config.Tag.hide\` | \`unemployed\`, \`user\` | Jobs / groups that get no tag |
+| \`Config.Tag.colors\` | police, ambulance … | Badge colour per job or group (hex) |
+
+## Look
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Position\` | top-left, \`2.5%\`, \`22%\` | Corner and offset. A number = pixels, a string with \`%\` = part of the screen |
+| \`Config.Size\` | \`1.15\` | Overall size on top of don-ui's \`Config.Scale\` |
+| \`Config.Width\` | \`380\` | Width in px at don-ui scale 1.0 |
+| \`Config.ClosedHeight\` / \`OpenHeight\` | \`320\` / \`420\` | Height of the message list while closed / typing |
+| \`Config.FadeAfter\` | \`10\` | Seconds until old messages fade while closed (\`0\` = never) |
+| \`Config.MaxMessages\` | \`100\` | Messages kept in the window |
+| \`Config.Timestamps\` | \`false\` | HH:MM on each message |
+| \`Config.HideWhenPaused\` | \`true\` | Hides the chat in the pause menu |
+
+> [!TIP] Colours, fonts and glass mode come from don-ui. Change them once in don-ui and the chat follows.
 `
                 },
                 {
-                  id: "don_example-config-locations",
-                  title: "Locations",
+                  id: "don-chat-config-features",
+                  title: "Features",
                   body: `
-# Locations
+# Features
+
+## /me
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Me.enabled\` / \`command\` | \`true\` / \`'me'\` | Turn it on or off, rename the command |
+| \`Config.Me.distance\` | \`15.0\` | Only players this close (and in the same instance) see it |
+| \`Config.Me.useCharacterName\` | \`true\` | Character name instead of the FiveM name |
+| \`Config.Me.maxLength\` / \`cooldown\` | \`100\` / \`1500\` | Characters / ms between uses |
+| \`Config.Me.duration\` | \`6\` | Seconds the text stays above the head |
+| \`Config.Me.chatColor\` / \`textColor\` | purple | Colour in chat / above the head |
+
+## /vpn
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.VPN.name\` / \`tag\` | \`'VPN'\` / \`'ANON'\` | Name and badge shown on the message |
+| \`Config.VPN.cooldown\` | \`15000\` | ms between uses |
+| \`Config.VPN.maxLength\` | \`200\` | Max characters |
+| \`Config.VPN.requiredItem\` | \`false\` | Item name players need (ox_inventory or ESX), or \`false\` |
+| \`Config.VPN.revealToStaff\` | \`false\` | \`true\` = staff see "Name (ID)" on the card. The real sender is always in the console and Discord log |
+
+## Birdy (lb-phone)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Twitter.enabled\` | \`true\` | Show new Birdy posts in chat |
+| \`Config.Twitter.showReplies\` | \`false\` | Also show replies |
+| \`Config.Twitter.maxLength\` | \`220\` | Longer posts are cut with "..." |
+| \`Config.Twitter.photoText\` | \`'[photo]'\` | Added when a post has pictures or videos |
+
+## Alerts (ban, kick, community service)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Alerts.senderName\` | your city name | Name on alert cards |
+| \`ban.showReason\` / \`showDuration\` / \`showAdmin\` | on / on / off | What a ban alert shows |
+| \`kick.showReason\` / \`showAdmin\` | on / off | What a kick alert shows |
+| \`communityService.useCharacterName\` | \`true\` | Character name instead of the FiveM name |
+| \`communityService.showReason\` / \`showAdmin\` | on / off | Adds "Reason: ..." / "by AdminName" |
+
+Each alert also has \`enabled\`, \`tag\` and \`tagColor\`. Kicks of every player at once are never announced.
+
+## Automated messages
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Auto.senderName\` | your city name | Name on announcement cards |
+| \`Config.Auto.minPlayers\` | \`1\` | Nothing is sent with fewer players online |
+| \`Config.Auto.defaults\` | 3 messages | Used until the first save in the [panel](#/don-chat-panel) |
+| \`Config.Panel.command\` | \`'chatpanel'\` | Panel command |
+| \`Config.Panel.groups\` | \`admin\`, \`superadmin\` | ESX groups that count as staff |
+`
+                },
+                {
+                  id: "don-chat-config-discord",
+                  title: "Discord logs",
+                  body: `
+# Discord logs
+
+Settings are in \`config_discord.lua\`. That file only runs on the server, so players can't see your webhook links.
+
+1. In Discord: **Edit Channel > Integrations > Webhooks > New Webhook > Copy Webhook URL**.
+2. Paste it into \`webhook = ''\` at the top of \`config_discord.lua\`. Every log goes to that channel.
+3. Want a log in its own channel, for example /vpn in a staff-only channel? Give that log its own \`webhook\`.
 
 \`\`\`lua
-Config.Locations = {
-    {
-        label = 'Main Garage',
-        coords = vec3(215.8, -810.0, 30.7),
-        blip = { sprite = 357, color = 3, scale = 0.8 },
+DiscordLogs = {
+    enabled = true,
+    webhook = 'https://discord.com/api/webhooks/...',
+    logs = {
+        vpn = { enabled = true, webhook = 'https://discord.com/api/webhooks/staff-only...', color = '#a855f7', title = '/vpn (anonymous message)' },
     },
 }
 \`\`\`
 
-## Fields
+## Logs
 
-| Field | Type | What it does |
-|---|---|---|
-| \`label\` | string | Name shown to players |
-| \`coords\` | vector3 | Where it is on the map |
-| \`blip\` | table | Map blip; remove it to hide the blip |
+| Log | What it records |
+|---|---|
+| \`chat\` | Normal messages, with how many players saw them |
+| \`oocBlocked\` | Messages typed while OOC is off (off by default) |
+| \`me\` | /me, with how many players nearby saw it |
+| \`vpn\` | /vpn with the **real sender** |
+| \`twitter\` | Birdy posts with the poster, profile picture and media links |
+| \`ban\` / \`kick\` | Who, by which admin, length and reason |
+| \`communityService\` | Who, how many tasks, reason and admin |
+| \`panel\` | Staff saving announcements or sending one right away |
+
+## Player info on each log
+
+\`showCharacterName\`, \`showFivemName\`, \`showDiscord\` (clickable @mention), \`showLicense\` and \`showSteam\` choose what is shown. Logs can never ping @everyone.
 `
                 }
               ]
             },
             {
-              id: "don_example-features",
-              title: "Commands & keybinds",
+              id: "don-chat-features",
+              title: "Commands & controls",
               body: `
-# Commands & keybinds
+# Commands & controls
 
-## Commands
-
-| Command | Permission | What it does |
-|---|---|---|
-| \`/example\` | Everyone | Opens the menu |
-| \`/examplereset [id]\` | Admin | Resets a player's data |
-
-## Keybinds
+## Keys
 
 | Key | Action |
 |---|---|
-| \`E\` | Interact |
-| \`F6\` | Open the menu (changeable in FiveM key bindings) |
+| \`T\` | Open the chat (rebindable) |
+| \`Enter\` | Send |
+| \`Esc\` | Cancel |
+| \`Up\` / \`Down\` | Browse your message history, or pick a command suggestion |
+| \`Tab\` | Complete the highlighted command |
+| \`PageUp\` / \`PageDown\` | Scroll older messages |
+
+## Commands
+
+| Command | Who | What it does |
+|---|---|---|
+| \`/me <action>\` | Everyone | Action in chat and above your head for nearby players |
+| \`/vpn <message>\` | Everyone | Anonymous message to the whole city |
+| \`/togglechat\` | Everyone | Hide or show the chat |
+| \`/clear\` | Everyone | Clear your own chat window |
+| \`/chatpanel\` | Staff | Open the [announcement panel](#/don-chat-panel) |
+
+## Colour codes
+
+Players can colour their text with \`^\` codes, for example \`^3Hello ^1world\`. Turn this off with \`Config.PlayerColorCodes = false\`.
+
+| Code | Colour | Code | Colour |
+|---|---|---|---|
+| \`^1\` | Red | \`^6\` | Purple |
+| \`^2\` | Green | \`^7\` | White |
+| \`^3\` | Yellow | \`^8\` | Dark red |
+| \`^4\` | Blue | \`^9\` | Grey |
+| \`^5\` | Light blue | | |
 `
             },
             {
-              id: "don_example-api",
-              title: "API",
-              children: [
-                {
-                  id: "don_example-api-client",
-                  title: "Client",
-                  body: `
-# Client API
-
-## Exports
-
-\`\`\`lua
--- Open the menu
-exports.don_example:openMenu()
-
--- Returns true if the menu is open
-local isOpen = exports.don_example:isOpen()
-\`\`\`
-
-## Events
-
-| Event | Arguments |
-|---|---|
-| \`don_example:opened\` | none |
-`
-                },
-                {
-                  id: "don_example-api-server",
-                  title: "Server",
-                  body: `
-# Server API
-
-## Exports
-
-\`\`\`lua
--- Give a player access
-exports.don_example:grantAccess(source)
-\`\`\`
-
-## Events
-
-| Event | Arguments |
-|---|---|
-| \`don_example:used\` | \`source\`, \`data\` |
-`
-                }
-              ]
-            },
-            {
-              id: "don_example-integrations",
-              title: "Integrations",
+              id: "don-chat-panel",
+              title: "Announcement panel",
               body: `
-# Integrations
+# Announcement panel
 
-The script detects these automatically. To use something else, edit the matching file in \`bridge/\`.
+Open it with \`/chatpanel\`. It manages the timed announcements sent to everyone.
 
-| Type | Supported |
-|---|---|
-| Framework | ESX, QBCore, Qbox |
-| Inventory | ox_inventory, qb-inventory |
-| Target | ox_target, qb-target |
-| Notify | ox_lib, framework default |
+- **Settings:** turn announcements on or off, set the interval (30 seconds to 24 hours) and the order (in order or random)
+- **Per message:** text (colour codes work), tag title, tag colour, text colour, on/off and reorder
+- **Send now** posts a message to everyone straight away
+- **Live preview** shows each message exactly as it will look in chat
+- Up to 50 messages
+
+Saving writes \`automessages.json\` in the resource folder, so announcements survive restarts. \`Config.Auto.defaults\` is only used until the first save.
+
+## Who is staff
+
+- Players with the \`custom_chat.admin\` ace:
+
+\`\`\`cfg
+add_ace group.admin custom_chat.admin allow
+\`\`\`
+
+- ESX groups listed in \`Config.Panel.groups\`
+
+> [!NOTE] The server re-checks staff permission on every save and every "Send now".
 `
             },
             {
-              id: "don_example-faq",
+              id: "don-chat-integrations",
+              title: "Integrations & API",
+              body: `
+# Integrations & API
+
+don-chat supports the same events and exports as the default chat, so existing scripts work with no changes.
+
+## Client events
+
+| Event | Use |
+|---|---|
+| \`chat:addMessage\` | Add a message (table, see below) |
+| \`chatMessage\` | Old style: \`author\`, \`{r, g, b}\`, \`text\` |
+| \`chat:addSuggestion\` / \`chat:addSuggestions\` / \`chat:removeSuggestion\` | Command suggestions |
+| \`chat:clear\` | Clear the window |
+| \`chat:addTemplate\` / \`chat:removeTemplate\` | Accepted, ignored |
+
+## Server
+
+| API | Use |
+|---|---|
+| \`chatMessage\` event | Fired for every player message. \`CancelEvent()\` blocks or handles it |
+| \`exports.chat:addMessage(target, message)\` | Send a message from the server |
+| \`exports['don-chat']:alert(data)\` | Alert card to everyone |
+
+## Message fields
+
+A message table can carry \`args\`, \`color\`, \`id\` (server ID shown after the name), \`tag\` (badge text), \`tagColor\` and \`textColor\` (hex), plus \`kind\` = \`me\` | \`announce\` | \`alert\` | \`vpn\` | \`twitter\` for the matching card style.
+
+\`\`\`lua
+TriggerClientEvent('chat:addMessage', -1, {
+    kind = 'announce',
+    args = { 'City Hall', 'Elections open at 6 PM.' },
+    tag = 'EVENT', tagColor = '#4da3ff',
+})
+
+exports['don-chat']:alert({ tag = 'EVENT', tagColor = '#4da3ff', text = 'The casino is now open!' })
+\`\`\`
+
+> [!NOTE] Messages are always drawn as plain text. HTML in templates is stripped, so player text can never inject markup.
+
+## Community service alerts
+
+**Don-punishments** sends these automatically when someone is sentenced. Any other script can trigger one **on the server**:
+
+\`\`\`lua
+TriggerEvent('custom_chat:communityService', targetServerId, tasks, reason)
+
+-- or with a table
+TriggerEvent('custom_chat:communityService', {
+    target = targetServerId, tasks = 12, reason = 'Reckless driving', name = 'Rick Morales', admin = 'Don',
+})
+\`\`\`
+
+The card reads: *"Rick Morales was sentenced to 12 tasks of community service. Reason: Reckless driving"*.
+
+## Built in
+
+| Integration | How |
+|---|---|
+| txAdmin | Listens to txAdmin's ban and kick events. Nothing to set up |
+| lb-phone | Listens to \`lb-phone:birdy:newPost\`. Nothing to change in lb-phone |
+| ox_inventory / ESX | Item check for \`Config.VPN.requiredItem\` |
+| don-ui | Theme, notifications and the panel look |
+`
+            },
+            {
+              id: "don-chat-faq",
               title: "FAQ & troubleshooting",
               body: `
 # FAQ & troubleshooting
 
-### The blip doesn't show
-Check that \`blip\` is set for that location in [Locations](#/don_example-config-locations).
+### Two chats show up
+The default chat is still running. Remove \`ensure chat\` and any \`chat-theme-*\` line from \`server.cfg\`.
 
-### "No such export openMenu"
-Make sure \`ensure don_example\` comes **before** the script calling the export in \`server.cfg\`.
+### Messages from other scripts don't appear
+Start don-chat **before** the resources that send messages, for example before \`es_extended\`.
+
+### /me shows up twice
+Another resource also registers \`/me\`. The server console names it at start-up. Remove its \`/me\`. Messages typed in chat always go to don-chat, but F8 and keybinds can hit both.
+
+### Nobody sees my normal messages
+Check \`Config.OOC.enabled\` is \`true\`. With \`Config.Proximity.enabled = true\`, only players within \`Config.Proximity.distance\` see them.
+
+### "/chatpanel" says I'm not allowed
+Add \`add_ace group.admin custom_chat.admin allow\` to \`server.cfg\`, or add your ESX group to \`Config.Panel.groups\`.
+
+### Discord logs don't arrive
+The console prints a yellow line when no webhook is set or a webhook fails. Check the link in \`config_discord.lua\` starts with \`https://discord.com/api/webhooks/\`.
+
+### Ban or kick alerts don't show
+They come from txAdmin, so the server has to run through txAdmin. Offline bans (by identifier only) are not announced because there's no name to show.
+
+### The chat is hidden during character selection
+That's on purpose. The chat stays hidden on the loading screen and character selection, and shows once you spawn. Messages that arrive meanwhile are kept.
+
+### Preview the UI without the game
+Put \`don-ui\` next to \`don-chat\` and open \`don-chat/html/index.html\` in a browser. Add \`?panel\` to the address for the announcement panel.
 `
             }
           ]
