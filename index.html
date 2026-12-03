@@ -1069,6 +1069,431 @@ Put \`don-ui\` next to \`don-chat\` and open \`don-chat/html/index.html\` in a b
 `
             }
           ]
+        },
+        {
+          id: "don-punishments",
+          title: "Don-punishments",
+          body: `
+# Don-punishments
+
+A complete punishment system for FiveM. When staff send a player to community service, an FIB SUV drives up, agents cuff the player and put them in the back seat, and they're driven to the community service zone. Every punishment lands on the player's profile, alongside their txAdmin kicks, warns and bans, and staff run it all from one in-game panel.
+
+## Features
+
+- **FIB pickup.** Agents drive to the player, shout, cuff them and load them straight into the SUV. The agents and SUV can be taken out, the tyres are bulletproof, and other players can't steal the car.
+- **Community service.** Trash, sweeping and weeding tasks with props and animations. A live HUD shows tasks left, the reason and the next task.
+- **Instant green zone.** The coms area becomes a green zone the moment someone is sentenced: no weapons, no damage and a vehicle speed limit for everyone inside.
+- **No escaping.** Leaving the zone adds penalty tasks. Coms are bound to the player's **license**, so a new character or a reconnect doesn't get them out of it.
+- **Punishment log.** A profile for every player and character, online or offline, with their full history of coms, warnings, kicks, bans and staff notes.
+- **txAdmin logging.** txAdmin kicks, warns, bans and revokes are recorded automatically.
+- **Staff panel** (\`/punish\`). Send players to coms (even offline), add or remove tasks, release, warn, add notes, and set up the zone, task spots and settings with no restart.
+- **Permission groups.** Create ranks like mod and admin and pick exactly what each one can do.
+- **Discord logs** for every action, each log in its own channel if you want.
+- **Chat alerts.** With [don-chat](#/don-chat), the whole server sees who was sentenced, for how many tasks and why.
+- **MySQL storage.** Tables are created automatically, and every existing character is imported so offline players show up straight away.
+- **Server-side checks.** Permissions, task completion, distances and escapes are all verified by the server.
+
+## Requirements
+
+| Resource | Required | Notes |
+|---|---|---|
+| don-ui | Yes | Shared UI library. Start it **before** Don-punishments |
+| oxmysql | Yes | Stores profiles, records and sentences |
+| OneSync | Yes | Needed for the FIB pickup, escape checks and green zone |
+| QBCore / Qbox / ESX | Recommended | Detected automatically. Standalone works without character names or character import |
+| txAdmin | Optional | Kick, warn and ban logging |
+| don-chat | Optional | Server-wide coms alerts in chat |
+`,
+          children: [
+            {
+              id: "don-punishments-install",
+              title: "Installation",
+              body: `
+# Installation
+
+1. Download **Don-punishments** and put the \`Don-punishments\` folder in your resources.
+2. Add it to \`server.cfg\` **after** oxmysql, don-ui and your framework:
+
+\`\`\`cfg
+ensure oxmysql
+ensure don-ui
+ensure Don-punishments
+\`\`\`
+
+3. Give yourself full access (owner):
+
+\`\`\`cfg
+add_ace group.admin don_punish.owner allow
+\`\`\`
+
+4. Paste your Discord webhook into \`config_discord.lua\` (see [Discord logs](#/don-punishments-config-discord)).
+5. Restart the server. The database tables are created on first start and every existing character is imported.
+6. Join, type \`/punish\` and open **Zone & spots** to place the community service zone and task spots for your map.
+
+> [!NOTE] You don't have to import any SQL. If you'd rather create the tables yourself, run \`install/don_punishments.sql\` on your database.
+
+> [!WARNING] Keep the folder name \`Don-punishments\`. Coming from the old \`don_communityservice\` resource? Delete that folder first so the two don't run together.
+`
+            },
+            {
+              id: "don-punishments-update",
+              title: "How to update",
+              body: `
+# How to update
+
+1. Back up \`config.lua\`, \`config_discord.lua\` and the \`data/\` folder. \`data/settings.json\` holds your zone, task spots and settings, and \`data/permissions.json\` holds your permission groups.
+2. Download the new version.
+3. Replace the old folder, then copy those files back in.
+4. Check the changelog for new config options and add them to your \`config.lua\`.
+5. Restart the server.
+
+> [!TIP] Profiles, records and active sentences live in MySQL, so they're untouched by an update.
+`
+            },
+            {
+              id: "don-punishments-config",
+              title: "Configuration",
+              body: `
+# Configuration
+
+Settings are split across two files, and most day-to-day settings are changed in game. Pick a page below or from the sidebar.
+
+- [Config](#/don-punishments-config-main): permissions, commands, FIB pickup, task types and first-run defaults in \`config.lua\`
+- [Discord logs](#/don-punishments-config-discord): webhooks, in the server-only \`config_discord.lua\`
+
+The zone, task spots, release point, task time, penalties, green zone and FIB pickup on/off are edited in the [staff panel](#/don-punishments-panel) and saved to \`data/settings.json\`, with no restart.
+`,
+              children: [
+                {
+                  id: "don-punishments-config-main",
+                  title: "Config",
+                  body: `
+# Config
+
+\`\`\`lua
+Config.Owners = { 'license:xxxxxxxx' }
+Config.FullAccessGroups = { 'admin', 'superadmin', 'god' }
+
+Config.AdminCommand   = 'punish'
+Config.QuickCommand   = 'comserv'
+Config.ReleaseCommand = 'endcomserv'
+
+Config.TxAdminLogging = true
+Config.ChatAnnounce   = true
+Config.SyncCharacters = true
+\`\`\`
+
+## Permissions and commands
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Owners\` | empty | Licenses that always have every permission |
+| \`Config.OwnerAce\` | \`'don_punish.owner'\` | ACE that makes someone an owner |
+| \`Config.FullAccessGroups\` | \`admin\`, \`superadmin\`, \`god\` | Groups that always have every permission, including the Permissions tab |
+| \`Config.DefaultGroups\` | \`mod\`, \`admin\` | Starting permission groups. After the first start they're edited in game |
+| \`Config.PermissionList\` | 9 permissions | Labels shown in the Permissions tab |
+| \`Config.AdminCommand\` | \`'punish'\` | Opens the staff panel |
+| \`Config.QuickCommand\` | \`'comserv'\` | \`/comserv [id] [tasks] [reason]\` |
+| \`Config.ReleaseCommand\` | \`'endcomserv'\` | \`/endcomserv [id]\` |
+
+## Integrations
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.TxAdminLogging\` | \`true\` | Records txAdmin kicks, warns, bans and revokes on player profiles |
+| \`Config.ChatAnnounce\` | \`true\` | Sends new sentences to [don-chat](#/don-chat-integrations) as a server-wide alert |
+| \`Config.SyncCharacters\` | \`true\` | Imports every character from your framework database on start |
+
+## FIB pickup (\`Config.Pickup\`)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Vehicle\` | \`'fbi2'\` | FIB Granger |
+| \`DriverModel\` / \`PartnerModel\` | FIB office / FIB security peds | Agent models |
+| \`Weapon\` | \`'WEAPON_PISTOL'\` | The driver covers the player with this while the partner cuffs |
+| \`AgentHealth\` / \`AgentArmour\` | \`300\` / \`100\` | Agents can be hurt and killed. If they're taken out, the player is still transported |
+| \`SpawnDistance\` | \`70.0\` | How far away the SUV spawns, in metres |
+| \`DriveSpeed\` / \`LeaveSpeed\` | \`25.0\` / \`22.0\` | Speed driving in and driving off (m/s) |
+| \`ArriveTimeout\` | \`40\` | Seconds before a stuck SUV is moved next to the player |
+| \`DriveAwayTime\` | \`9\` | Seconds of driving off before the fade to the zone |
+| \`SkipIndoors\` | \`true\` | Indoors, skip the agents and just fade + teleport |
+| \`LightsOn\` | \`true\` | Emergency lights on (silent) |
+| \`Voice\` / \`Lines\` | cop voice, 4 lines | What the agents say. Each line plays as a voice line, shows as a don-ui notification to the player, and floats above the agent for players nearby |
+
+## Task types (\`Config.TaskTypes\`)
+
+Three types come built in: \`sweep\` (broom), \`weed\` (pulling weeds) and \`trash\` (bin bag). Each has a \`label\`, a \`progress\` text, an \`anim\` and an optional \`prop\`. Add your own and they show up in the task spot list in the panel.
+
+## First-run defaults (\`Config.Defaults\`)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`zone\` | Legion Square, radius 45 m | Community service area |
+| \`start\` / \`release\` | Legion Square / Mission Row PD | Drop-off point and release point |
+| \`spots\` | 6 spots | Task spots |
+| \`greenZone\` | on, while someone is serving, 30 mph | Green zone around the coms area |
+| \`maxTasks\` | \`100\` | Most tasks one sentence can have |
+| \`escapePenalty\` | \`2\` | Tasks added for leaving the zone |
+| \`taskDuration\` | \`8\` | Seconds per task |
+| \`pickupEnabled\` | \`true\` | FIB pickup on or off |
+
+> [!NOTE] These are only used on the very first start. After that the panel saves them to \`data/settings.json\`.
+`
+                },
+                {
+                  id: "don-punishments-config-discord",
+                  title: "Discord logs",
+                  body: `
+# Discord logs
+
+Settings are in \`config_discord.lua\`. That file only runs on the server, so players can't see your webhook links.
+
+1. In Discord: **Edit Channel > Integrations > Webhooks > New Webhook > Copy Webhook URL**.
+2. Paste it into \`webhook = ''\` at the top of \`config_discord.lua\`. Every log goes to that channel.
+3. Want a log in its own channel, for example bans in a staff-only channel? Give that log its own \`webhook\`.
+
+\`\`\`lua
+DiscordLogs = {
+    enabled = true,
+    webhook = 'https://discord.com/api/webhooks/...',
+    logs = {
+        txBan = { enabled = true, webhook = 'https://discord.com/api/webhooks/bans...', color = '#ff5c5c', title = 'Banned (txAdmin)' },
+    },
+}
+\`\`\`
+
+## Logs
+
+| Log | What it records |
+|---|---|
+| \`comsSent\` | Player sent to coms: tasks, reason, staff, pickup on/off, online or offline |
+| \`comsTasks\` | Tasks added or removed |
+| \`comsReleased\` / \`comsCompleted\` | Released early by staff / finished all tasks |
+| \`comsEscape\` | Player left the zone, with the penalty |
+| \`pickupFailed\` | FIB agents or SUV taken out during a pickup |
+| \`warn\` / \`note\` | Warnings and staff notes from the panel |
+| \`recordDeleted\` | A log entry was deleted, with what it said |
+| \`txKick\` / \`txWarn\` / \`txBan\` / \`txRevoke\` | txAdmin actions |
+| \`zone\` / \`settings\` / \`permissions\` | Setup changes in the panel |
+| \`panelOpened\` | Staff opened the panel (off by default) |
+| \`greenZone\` | Green zone turned on or off (off by default) |
+
+## Player info on each log
+
+Every log shows the player and the staff member. \`showCharacterName\`, \`showFivemName\`, \`showDiscord\` (clickable @mention), \`showLicense\` and \`showSteam\` choose what's shown. Logs are queued so a busy server won't get your webhook rate-limited, and they can never ping @everyone.
+`
+                }
+              ]
+            },
+            {
+              id: "don-punishments-features",
+              title: "Commands & gameplay",
+              body: `
+# Commands & gameplay
+
+## Commands
+
+| Command | Permission | What it does |
+|---|---|---|
+| \`/punish\` | Any panel group | Opens the [staff panel](#/don-punishments-panel) |
+| \`/comserv [id] [tasks] [reason]\` | Send to community service | Sends a player to coms with the FIB pickup |
+| \`/endcomserv [id]\` | Release from coms | Releases a player |
+
+## What happens to the player
+
+1. **Sentenced.** The player gets a don-ui notification with the tasks and reason. With don-chat, the server sees an alert.
+2. **FIB pickup.** An FIB SUV drives up. The player is frozen with their hands up while the agents get out. The driver aims a pistol, the partner cuffs them and puts them in the back seat.
+3. **Transport.** The SUV drives off, the screen fades, and the player is dropped at the zone.
+4. **Tasks.** A marker and GPS route lead to each task spot. The player presses **E** and a don-ui progress bar plays the animation. The HUD on the left shows tasks left, the reason and the next task.
+5. **Released.** After the last task, or when staff release them, the player is sent to the release point.
+
+## Rules while serving
+
+- No weapons, fighting or getting into vehicles.
+- Leaving the zone sends them back and adds \`escapePenalty\` tasks. Respawning or being teleported out sends them back with no penalty.
+- Coms are tied to the **license**. A new character, a character switch or a reconnect resumes the sentence.
+- Every finished task is checked by the server: the player has to be at the assigned spot, and the task can't finish faster than the set time.
+
+## Green zone
+
+While someone is serving (or always, if you choose), the coms area is a green zone for **everyone** inside:
+
+- No weapons or fighting
+- No damage. The server also blocks weapon damage and explosions there
+- Vehicles are speed-limited (30 mph by default)
+- A green circle on the map, and a don-ui notification on entering and leaving
+`
+            },
+            {
+              id: "don-punishments-panel",
+              title: "Staff panel",
+              body: `
+# Staff panel
+
+Open it with \`/punish\`. Tabs only show if your group has the permission for them.
+
+| Tab | What you can do |
+|---|---|
+| **Online players** | Everyone connected, with their record counts. Open their log or send them to coms |
+| **Offline players** | Everyone not in the server, by player or by character. Open a profile, warn, add a note or send to coms (it starts when they join) |
+| **Punishment log** | Search every player and character by name, citizen ID, license or Discord. Filter by has record, online, in coms or banned |
+| **Community service** | Everyone serving, online or offline. Add or remove tasks, or release |
+| **Zone & spots** | Set the zone centre and radius, the release point, and add or delete task spots where you stand |
+| **Settings** | Max tasks, seconds per task, escape penalty, zone radius, FIB pickup on/off, green zone and character sync |
+| **Permissions** | Create groups, choose their permissions and add members |
+
+## Player profile
+
+Each profile shows the player's names, characters (and which one is being played), license, Discord, Steam, first and last seen, record counts and full history. Filter the history by coms, warns, kicks, bans or notes. Entries from txAdmin are marked, and revoked bans show as revoked.
+
+> [!NOTE] The panel grants nothing by itself. The server re-checks permission on every action.
+`
+            },
+            {
+              id: "don-punishments-permissions",
+              title: "Permissions",
+              body: `
+# Permissions
+
+Staff get access through **groups**. A player is in a group (for example \`mod\`) if any of these match:
+
+- the ACE \`don_punish.group.mod\`:
+
+\`\`\`cfg
+add_ace group.mod don_punish.group.mod allow
+\`\`\`
+
+- they were added as a member in the **Permissions** tab (by online player or by license)
+- they have a QBCore permission or ESX group with the same name
+
+**Owners** (\`don_punish.owner\` or \`Config.Owners\`) and the groups in \`Config.FullAccessGroups\` (\`admin\`, \`superadmin\`, \`god\` by default) always have every permission.
+
+## Permission list
+
+| Permission | Lets them |
+|---|---|
+| \`viewProfiles\` | See players, offline players and punishment logs |
+| \`addRecord\` | Add warnings and notes |
+| \`deleteRecord\` | Delete log entries |
+| \`sendService\` | Send players to community service |
+| \`editService\` | Add or remove coms tasks |
+| \`releaseService\` | Release players from coms |
+| \`manageZone\` | Edit the zone, task spots and release point |
+| \`manageSettings\` | Edit settings and run the character sync |
+| \`managePermissions\` | Edit groups and members |
+
+## Default groups
+
+| Group | Permissions |
+|---|---|
+| \`mod\` | View logs, add warnings and notes, send to coms, add or remove tasks |
+| \`admin\` | Everything (it's in \`Config.FullAccessGroups\`) |
+
+Groups and their permissions are saved to \`data/permissions.json\` and take effect straight away.
+`
+            },
+            {
+              id: "don-punishments-database",
+              title: "Database",
+              body: `
+# Database
+
+Don-punishments uses four MySQL tables. They're created automatically on start.
+
+| Table | Holds |
+|---|---|
+| \`don_punish_profiles\` | One row per license: name, previous names, Discord, Steam, first and last seen |
+| \`don_punish_characters\` | Every character linked to a license |
+| \`don_punish_records\` | Every coms, warning, kick, ban and note |
+| \`don_punish_sentences\` | Active community service sentences |
+
+## Character import
+
+On every start, every character in your framework database is imported, so offline players show in the panel even if they never joined since you installed the script.
+
+| Framework | Table read |
+|---|---|
+| QBCore / Qbox | \`players\` |
+| ESX | \`users\` |
+
+Run it again without a restart from **Settings > Sync now**. Turn it off with \`Config.SyncCharacters = false\`.
+
+> [!NOTE] Some frameworks (for example Qbox) store characters under \`license2:\`. When that player joins, their \`license2\` profile is merged into their main one automatically, so they never end up with two.
+
+## Upgrading from older versions
+
+Data from earlier versions of Don-punishments (profiles stored in server KVP and \`data/sentences.json\`) is moved into MySQL automatically on the first start.
+`
+            },
+            {
+              id: "don-punishments-integrations",
+              title: "Integrations",
+              body: `
+# Integrations
+
+The script detects these automatically.
+
+| Integration | How |
+|---|---|
+| QBCore, Qbox, ESX | Character names, character import, framework permission groups |
+| txAdmin | Listens to txAdmin's kick, warn, ban and revoke events. Nothing to set up |
+| don-chat | Sends \`custom_chat:communityService\` when someone is sentenced (\`Config.ChatAnnounce\`) |
+| don-ui | Notifications, progress bars, text prompts and the panel and HUD look |
+| oxmysql | Storage |
+
+## For other scripts
+
+Every player's tasks left are in a state bag, readable on the server and the client:
+
+\`\`\`lua
+-- server
+local tasksLeft = Player(source).state.communityService   -- number, or false
+
+-- client
+local tasksLeft = LocalPlayer.state.communityService
+\`\`\`
+
+Use it to block jobs, shops or other actions while someone is doing community service.
+`
+            },
+            {
+              id: "don-punishments-faq",
+              title: "FAQ & troubleshooting",
+              body: `
+# FAQ & troubleshooting
+
+### I don't see the Permissions tab
+Your group doesn't have \`managePermissions\`. Add \`add_ace group.admin don_punish.owner allow\` to \`server.cfg\`, or make sure your group is in \`Config.FullAccessGroups\`.
+
+### "/punish" says I don't have access
+You're not in any panel group yet. See [Permissions](#/don-punishments-permissions).
+
+### "database setup failed" in the console
+oxmysql isn't running or can't connect. Start \`oxmysql\` **before** Don-punishments and check your \`mysql_connection_string\`.
+
+### Offline players don't show up
+Run **Settings > Sync now** in the panel and check the console for the "synced N characters" line. On standalone there's no character table to import, so players show once they've joined.
+
+### The FIB agents don't come
+The player was indoors (\`Config.Pickup.SkipIndoors\`), dead, or the pickup is turned off in Settings or for that sentence. In those cases the player is faded and teleported instead.
+
+### The agents' voice lines are silent
+GTA voice lines don't play on every ped voice. The text still shows as a don-ui notification and above the agent's head. Change the lines in \`Config.Pickup.Lines\`.
+
+### txAdmin actions aren't in the log
+The server has to run through txAdmin, and only actions from after the install are recorded. Check \`Config.TxAdminLogging = true\`.
+
+### Discord logs don't arrive
+The console prints a yellow line when no webhook is set or a webhook fails. Check the link in \`config_discord.lua\` starts with \`https://discord.com/api/webhooks/\`.
+
+### The task spots are in the wrong place
+The default spots are around Legion Square. Delete them in **Zone & spots** and add your own where you stand.
+
+### Players get sent back as soon as they arrive
+The drop-off point is outside the zone radius. In **Zone & spots**, stand in the middle of your area and use **Set here** with a bigger radius.
+`
+            }
+          ]
         }
       ]
     },
@@ -1115,6 +1540,8 @@ None. don-ui is standalone and works with any framework.
 \`\`\`cfg
 ensure don-ui
 ensure Don-drugscale
+ensure don-chat
+ensure Don-punishments
 \`\`\`
 
 3. Restart the server.
