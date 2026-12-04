@@ -381,7 +381,7 @@ A placeable **DON-250 pocket scale** with a skill-based bagging minigame and an 
 
 | Resource | Required | Notes |
 |---|---|---|
-| don-ui | Yes | Shared UI for menus, inputs and notifications. Start it **before** Don-drugscale |
+| Don-ui | Yes | Shared UI for menus, inputs and notifications. Start it **before** Don-drugscale |
 | OneSync | Yes | Placed scales are server-side networked objects |
 | QBCore / Qbox / ESX / ox_inventory | One of them | Detected automatically |
 | ox_target / qb-target | One of them | Detected automatically |
@@ -589,7 +589,7 @@ The script detects these automatically. To support something else, edit \`client
 | Framework | QBCore, Qbox, ESX, standalone (ox_inventory) |
 | Inventory | ox_inventory, qb-inventory, ps-inventory, ESX default |
 | Target | ox_target, qb-target |
-| UI | don-ui |
+| UI | Don-ui |
 
 ## Server export
 
@@ -636,9 +636,9 @@ Yes. Set \`Config.ScaleProp\` to any prop. If it has collision, also set \`Confi
         },
         {
           id: "don-chat",
-          title: "don-chat",
+          title: "Don-chat",
           body: `
-# don-chat
+# Don-chat
 
 A drop-in replacement for the default FiveM chat, built for roleplay. Every message is its own card with the player's name, server ID and job tag, and staff and server alerts stand out with their own colours and icons. It uses the normal chat events, so your other scripts keep working with no changes.
 
@@ -655,13 +655,13 @@ A drop-in replacement for the default FiveM chat, built for roleplay. Every mess
 - **OOC on/off and proximity chat** in the config
 - **Command suggestions** with descriptions and parameters as you type
 - **Fully configurable** position, size, height, colours, cooldowns and message lengths
-- **Matches don-ui.** Uses the same colours, fonts, size and glass mode as every other Don Scripts UI
+- **Matches Don-ui.** Uses the same colours, fonts, size and glass mode as every other Don Scripts UI
 
 ## Requirements
 
 | Resource | Required | Notes |
 |---|---|---|
-| don-ui | Yes | Shared UI library. Start it **before** don-chat |
+| Don-ui | Yes | Shared UI library. Start it **before** Don-chat |
 | OneSync | Yes | Needed for the /me radius and proximity chat |
 | lb-phone | Optional | Birdy posts in chat |
 | txAdmin | Optional | Ban and kick alerts |
@@ -681,9 +681,9 @@ A drop-in replacement for the default FiveM chat, built for roleplay. Every mess
               body: `
 # Installation
 
-1. Download **don-chat** and put the \`don-chat\` folder in your resources.
+1. Download **Don-chat** and put the \`don-chat\` folder in your resources.
 2. In \`server.cfg\`, **remove** \`ensure chat\` and any \`chat-theme-*\` line.
-3. Add don-chat **after don-ui** and **before** the resources that send chat messages (for example before \`es_extended\`):
+3. Add Don-chat **after Don-ui** and **before** the resources that send chat messages (for example before \`es_extended\`):
 
 \`\`\`cfg
 ensure don-ui
@@ -699,7 +699,7 @@ add_ace group.admin custom_chat.admin allow
 
 6. Restart the server.
 
-> [!NOTE] don-chat tells FiveM it **provides** \`chat\`, so resources that depend on the default chat start fine without it.
+> [!NOTE] Don-chat tells FiveM it **provides** \`chat\`, so resources that depend on the default chat start fine without it.
 
 > [!WARNING] Keep the folder name \`don-chat\`. Other scripts call it by that name, for example \`exports['don-chat']:alert(...)\`.
 `
@@ -786,15 +786,15 @@ Config.Size = 1.15
 | Option | Default | What it does |
 |---|---|---|
 | \`Config.Position\` | top-left, \`2.5%\`, \`22%\` | Corner and offset. A number = pixels, a string with \`%\` = part of the screen |
-| \`Config.Size\` | \`1.15\` | Overall size on top of don-ui's \`Config.Scale\` |
-| \`Config.Width\` | \`380\` | Width in px at don-ui scale 1.0 |
+| \`Config.Size\` | \`1.15\` | Overall size on top of Don-ui's \`Config.Scale\` |
+| \`Config.Width\` | \`380\` | Width in px at Don-ui scale 1.0 |
 | \`Config.ClosedHeight\` / \`OpenHeight\` | \`320\` / \`420\` | Height of the message list while closed / typing |
 | \`Config.FadeAfter\` | \`10\` | Seconds until old messages fade while closed (\`0\` = never) |
 | \`Config.MaxMessages\` | \`100\` | Messages kept in the window |
 | \`Config.Timestamps\` | \`false\` | HH:MM on each message |
 | \`Config.HideWhenPaused\` | \`true\` | Hides the chat in the pause menu |
 
-> [!TIP] Colours, fonts and glass mode come from don-ui. Change them once in don-ui and the chat follows.
+> [!TIP] Colours, fonts and glass mode come from Don-ui. Change them once in Don-ui and the chat follows.
 `
                 },
                 {
@@ -973,7 +973,7 @@ add_ace group.admin custom_chat.admin allow
               body: `
 # Integrations & API
 
-don-chat supports the same events and exports as the default chat, so existing scripts work with no changes.
+Don-chat supports the same events and exports as the default chat, so existing scripts work with no changes.
 
 ## Client events
 
@@ -1031,7 +1031,7 @@ The card reads: *"Rick Morales was sentenced to 12 tasks of community service. R
 | txAdmin | Listens to txAdmin's ban and kick events. Nothing to set up |
 | lb-phone | Listens to \`lb-phone:birdy:newPost\`. Nothing to change in lb-phone |
 | ox_inventory / ESX | Item check for \`Config.VPN.requiredItem\` |
-| don-ui | Theme, notifications and the panel look |
+| Don-ui | Theme, notifications and the panel look |
 `
             },
             {
@@ -1044,10 +1044,10 @@ The card reads: *"Rick Morales was sentenced to 12 tasks of community service. R
 The default chat is still running. Remove \`ensure chat\` and any \`chat-theme-*\` line from \`server.cfg\`.
 
 ### Messages from other scripts don't appear
-Start don-chat **before** the resources that send messages, for example before \`es_extended\`.
+Start Don-chat **before** the resources that send messages, for example before \`es_extended\`.
 
 ### /me shows up twice
-Another resource also registers \`/me\`. The server console names it at start-up. Remove its \`/me\`. Messages typed in chat always go to don-chat, but F8 and keybinds can hit both.
+Another resource also registers \`/me\`. The server console names it at start-up. Remove its \`/me\`. Messages typed in chat always go to Don-chat, but F8 and keybinds can hit both.
 
 ### Nobody sees my normal messages
 Check \`Config.OOC.enabled\` is \`true\`. With \`Config.Proximity.enabled = true\`, only players within \`Config.Proximity.distance\` see them.
@@ -1089,7 +1089,7 @@ A complete punishment system for FiveM. When staff send a player to community se
 - **Staff panel** (\`/punish\`). Send players to coms (even offline), add or remove tasks, release, warn, add notes, and set up the zone, task spots and settings with no restart.
 - **Permission groups.** Create ranks like mod and admin and pick exactly what each one can do.
 - **Discord logs** for every action, each log in its own channel if you want.
-- **Chat alerts.** With [don-chat](#/don-chat), the whole server sees who was sentenced, for how many tasks and why.
+- **Chat alerts.** With [Don-chat](#/don-chat), the whole server sees who was sentenced, for how many tasks and why.
 - **MySQL storage.** Tables are created automatically, and every existing character is imported so offline players show up straight away.
 - **Server-side checks.** Permissions, task completion, distances and escapes are all verified by the server.
 
@@ -1097,12 +1097,12 @@ A complete punishment system for FiveM. When staff send a player to community se
 
 | Resource | Required | Notes |
 |---|---|---|
-| don-ui | Yes | Shared UI library. Start it **before** Don-punishments |
+| Don-ui | Yes | Shared UI library. Start it **before** Don-punishments |
 | oxmysql | Yes | Stores profiles, records and sentences |
 | OneSync | Yes | Needed for the FIB pickup, escape checks and green zone |
 | QBCore / Qbox / ESX | Recommended | Detected automatically. Standalone works without character names or character import |
 | txAdmin | Optional | Kick, warn and ban logging |
-| don-chat | Optional | Server-wide coms alerts in chat |
+| Don-chat | Optional | Server-wide coms alerts in chat |
 `,
           children: [
             {
@@ -1112,7 +1112,7 @@ A complete punishment system for FiveM. When staff send a player to community se
 # Installation
 
 1. Download **Don-punishments** and put the \`Don-punishments\` folder in your resources.
-2. Add it to \`server.cfg\` **after** oxmysql, don-ui and your framework:
+2. Add it to \`server.cfg\` **after** oxmysql, Don-ui and your framework:
 
 \`\`\`cfg
 ensure oxmysql
@@ -1201,7 +1201,7 @@ Config.SyncCharacters = true
 | Option | Default | What it does |
 |---|---|---|
 | \`Config.TxAdminLogging\` | \`true\` | Records txAdmin kicks, warns, bans and revokes on player profiles |
-| \`Config.ChatAnnounce\` | \`true\` | Sends new sentences to [don-chat](#/don-chat-integrations) as a server-wide alert |
+| \`Config.ChatAnnounce\` | \`true\` | Sends new sentences to [Don-chat](#/don-chat-integrations) as a server-wide alert |
 | \`Config.SyncCharacters\` | \`true\` | Imports every character from your framework database on start |
 
 ## FIB pickup (\`Config.Pickup\`)
@@ -1218,7 +1218,7 @@ Config.SyncCharacters = true
 | \`DriveAwayTime\` | \`9\` | Seconds of driving off before the fade to the zone |
 | \`SkipIndoors\` | \`true\` | Indoors, skip the agents and just fade + teleport |
 | \`LightsOn\` | \`true\` | Emergency lights on (silent) |
-| \`Voice\` / \`Lines\` | cop voice, 4 lines | What the agents say. Each line plays as a voice line, shows as a don-ui notification to the player, and floats above the agent for players nearby |
+| \`Voice\` / \`Lines\` | cop voice, 4 lines | What the agents say. Each line plays as a voice line, shows as a Don-ui notification to the player, and floats above the agent for players nearby |
 
 ## Task types (\`Config.TaskTypes\`)
 
@@ -1301,10 +1301,10 @@ Every log shows the player and the staff member. \`showCharacterName\`, \`showFi
 
 ## What happens to the player
 
-1. **Sentenced.** The player gets a don-ui notification with the tasks and reason. With don-chat, the server sees an alert.
+1. **Sentenced.** The player gets a Don-ui notification with the tasks and reason. With Don-chat, the server sees an alert.
 2. **FIB pickup.** An FIB SUV drives up. The player is frozen with their hands up while the agents get out. The driver aims a pistol, the partner cuffs them and puts them in the back seat.
 3. **Transport.** The SUV drives off, the screen fades, and the player is dropped at the zone.
-4. **Tasks.** A marker and GPS route lead to each task spot. The player presses **E** and a don-ui progress bar plays the animation. The HUD on the left shows tasks left, the reason and the next task.
+4. **Tasks.** A marker and GPS route lead to each task spot. The player presses **E** and a Don-ui progress bar plays the animation. The HUD on the left shows tasks left, the reason and the next task.
 5. **Released.** After the last task, or when staff release them, the player is sent to the release point.
 
 ## Rules while serving
@@ -1321,7 +1321,7 @@ While someone is serving (or always, if you choose), the coms area is a green zo
 - No weapons or fighting
 - No damage. The server also blocks weapon damage and explosions there
 - Vehicles are speed-limited (30 mph by default)
-- A green circle on the map, and a don-ui notification on entering and leaving
+- A green circle on the map, and a Don-ui notification on entering and leaving
 `
             },
             {
@@ -1437,8 +1437,8 @@ The script detects these automatically.
 |---|---|
 | QBCore, Qbox, ESX | Character names, character import, framework permission groups |
 | txAdmin | Listens to txAdmin's kick, warn, ban and revoke events. Nothing to set up |
-| don-chat | Sends \`custom_chat:communityService\` when someone is sentenced (\`Config.ChatAnnounce\`) |
-| don-ui | Notifications, progress bars, text prompts and the panel and HUD look |
+| Don-chat | Sends \`custom_chat:communityService\` when someone is sentenced (\`Config.ChatAnnounce\`) |
+| Don-ui | Notifications, progress bars, text prompts and the panel and HUD look |
 | oxmysql | Storage |
 
 ## For other scripts
@@ -1478,7 +1478,7 @@ Run **Settings > Sync now** in the panel and check the console for the "synced N
 The player was indoors (\`Config.Pickup.SkipIndoors\`), dead, or the pickup is turned off in Settings or for that sentence. In those cases the player is faded and teleported instead.
 
 ### The agents' voice lines are silent
-GTA voice lines don't play on every ped voice. The text still shows as a don-ui notification and above the agent's head. Change the lines in \`Config.Pickup.Lines\`.
+GTA voice lines don't play on every ped voice. The text still shows as a Don-ui notification and above the agent's head. Change the lines in \`Config.Pickup.Lines\`.
 
 ### txAdmin actions aren't in the log
 The server has to run through txAdmin, and only actions from after the install are recorded. Check \`Config.TxAdminLogging = true\`.
@@ -1494,6 +1494,480 @@ The drop-off point is outside the zone radius. In **Zone & spots**, stand in the
 `
             }
           ]
+        },
+        {
+          id: "don-drugselling",
+          title: "Don-drugselling",
+          body: `
+# Don-drugselling
+
+Hand-to-hand street dealing for FiveM. Players text a buyer from a **burner phone**, a local jogs up with an offer, and they sell, haggle or turn them down. Every sale builds their street rep: **7 ranks** with rewards, perk points and **6 upgrades**. Admins change drugs, prices, props, zones, hotspots, ranks and every setting live with \`/sellingadmin\`, with no restart.
+
+## Features
+
+- **Trapping.** Use the burner phone or \`/trap\` to text one buyer. Each deal needs a new text, with a cooldown. Or switch to a mode where buyers keep coming.
+- **Buyers come to you.** A local jogs up with an offer: what they want, how many and the price per unit. Speed and spawn distance are set in the admin panel.
+- **The deal.** A Don-ui menu: **Sell**, **Haggle** (once per buyer; win a better price or they walk) or **Turn them down**.
+- **Skill checks.** Sometimes the player has to keep it smooth with a quick key check, or the buyer runs.
+- **Robberies.** Some buyers snatch the bag and run, or pull a knife. Take them down and search the body before the timer ends to get it back.
+- **Hotspots.** Red areas on the map pay more and buyers take more, but the police get called more often.
+- **Sale zones.** Limit selling to areas, and to certain jobs per area (gang turf).
+- **Police.** Alerts with a flashing area on the police map, a hook for your own dispatch, police needed on duty, and jobs that can't sell.
+- **Dealer profile** (\`/dealer\`). Rank and XP, upgrades, ranks and rewards, product and hotspots, top dealers and a how-it-works page.
+- **Live admin panel** (\`/sellingadmin\`). Drugs, prices, units per deal and handover props with an **in-game prop preview**, zones, hotspots, ranks, dealers and settings.
+- **Payout** in dirty money, cash or bank.
+- **Movable, resizable panels.** Each player's layout is saved on their PC.
+- **Server-side checks.** The server decides every offer, price, amount and timing.
+
+## Requirements
+
+| Resource | Required | Notes |
+|---|---|---|
+| Don-ui | Yes | Shared UI library. Start it **before** Don-drugselling |
+| oxmysql | Yes | Stores dealer profiles (rank, XP, perks, stats) |
+| QBCore / Qbox / ESX / ox_inventory | One of them | Detected automatically |
+| ox_target / qb-target | Optional | Talk to buyers with the third eye. Without one, players press **E** |
+
+> [!NOTE] A link with **Don-druglab** is on the way. See [Coming soon: Don-druglab](#/don-drugselling-druglab).
+`,
+          children: [
+            {
+              id: "don-drugselling-install",
+              title: "Installation",
+              body: `
+# Installation
+
+1. Download **Don-drugselling** and put the \`don-drugselling\` folder in your resources.
+2. Add the items for your inventory (see the table below), and copy \`install/inventory_images/burnerphone.png\` into your inventory's image folder.
+3. Add to \`server.cfg\` **after** oxmysql, Don-ui, your framework, inventory and target:
+
+\`\`\`cfg
+ensure oxmysql
+ensure don-ui
+ensure don-drugselling
+\`\`\`
+
+4. Give admins access to \`/sellingadmin\`:
+
+\`\`\`cfg
+add_ace group.admin drugselling.admin allow
+\`\`\`
+
+5. Restart the server. The database table is created on first start.
+
+> [!WARNING] Keep the folder name **all lowercase** (\`don-drugselling\`). FiveM blocks the screens of resources with capital letters in their name, and the ox_inventory export uses that name.
+
+## Items
+
+| Your setup | File | Where it goes |
+|---|---|---|
+| ox_inventory (Qbox, ESX + ox, standalone) | \`install/ox_inventory_items.lua\` | \`ox_inventory/data/items.lua\` |
+| QBCore (qb-inventory, ps-inventory) | \`install/qb_shared_items.lua\` | \`qb-core/shared/items.lua\` |
+| ESX without ox_inventory | \`install/esx_items.sql\` | Run on your database |
+
+Item names: \`burnerphone\`, \`weed_baggy\`, \`coke_baggy\`, \`meth_baggy\`, \`heroin_baggy\`, \`pill_bottle\`.
+
+> [!TIP] Already have the drug bags from another script? Only add \`burnerphone\`, and use your item names in the **Drugs** tab of \`/sellingadmin\`.
+
+## Usable burner phone
+
+On QBCore, Qbox and ESX the phone registers as usable automatically. On **ox_inventory**, keep this line on the \`burnerphone\` item:
+
+\`\`\`lua
+server = { export = 'don-drugselling.useItem' },
+\`\`\`
+
+## Database
+
+The \`drugselling_dealers\` table is created on start. If your database user can't create tables, run \`sql/install.sql\` yourself.
+`
+            },
+            {
+              id: "don-drugselling-update",
+              title: "How to update",
+              body: `
+# How to update
+
+1. Back up \`config.lua\` and \`data/data.json\`. The JSON file holds the drugs, zones, hotspots, ranks and settings your admins changed in game.
+2. Download the new version.
+3. Replace the old folder, then copy \`config.lua\` and \`data/data.json\` back in.
+4. Check the changelog for new config options and add them to your \`config.lua\`.
+5. Restart the server.
+
+> [!TIP] Dealer ranks, XP, perks and stats live in MySQL, so they're untouched by an update.
+`
+            },
+            {
+              id: "don-drugselling-config",
+              title: "Configuration",
+              body: `
+# Configuration
+
+Everything starts in \`config.lua\`. Drugs, sale zones, hotspots, ranks and most settings can then be changed in game with [/sellingadmin](#/don-drugselling-admin), saved to \`data/data.json\`, with no restart.
+
+- [Config](#/don-drugselling-config-main): framework, admins, trapping and money
+- [Buyers, deals & police](#/don-drugselling-config-deals): buyers, haggling, skill checks, robberies, police and dispatch
+- [Drugs, zones & ranks](#/don-drugselling-config-progress): what can be sold, sale zones, hotspots, XP, ranks and upgrades
+`,
+              children: [
+                {
+                  id: "don-drugselling-config-main",
+                  title: "Config",
+                  body: `
+# Config
+
+\`\`\`lua
+Config.Framework = 'auto'      -- 'auto' | 'qbx' | 'qb' | 'esx' | 'standalone'
+Config.Target    = 'auto'      -- 'auto' | 'ox_target' | 'qb-target' | false (press E)
+
+Config.AdminAce     = 'drugselling.admin'
+Config.AdminGroups  = { admin = true, god = true, superadmin = true }
+Config.AdminCommand = 'sellingadmin'
+\`\`\`
+
+## General
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Framework\` | \`'auto'\` | Your framework; detected automatically |
+| \`Config.Target\` | \`'auto'\` | ox_target or qb-target. \`false\` = press **E** near buyers |
+| \`Config.AdminAce\` | \`'drugselling.admin'\` | ACE that gives access to \`/sellingadmin\` |
+| \`Config.AdminGroups\` | \`admin\`, \`god\`, \`superadmin\` | Framework groups that also count as admin |
+| \`Config.AdminCommand\` | \`'sellingadmin'\` | Admin panel command |
+| \`Config.BlacklistedJobs\` | police, sheriff, ambulance | Jobs that can't sell. Police on duty are always blocked |
+
+## Trapping (\`Config.Start\`)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`method\` | \`'both'\` | \`'item'\` (burner phone), \`'command'\` (\`/trap\`) or \`'both'\` |
+| \`item\` / \`itemLabel\` | \`'burnerphone'\` / \`'burner phone'\` | The phone item and how it's named in messages |
+| \`requireItem\` | \`true\` | The phone must be on you, for \`/trap\` too |
+| \`command\` | \`'trap'\` | Texts **one** buyer. Type it again for the next one, or while a buyer is coming to call it off |
+| \`cooldown\` | \`10\` | Seconds after a deal before you can trap again |
+| \`rankCommand\` | \`'dealer'\` | Opens the dealer profile |
+| \`continuous\` | \`false\` | \`true\` = buyers keep coming until you trap again to stop |
+| \`moveDistance\` | \`35.0\` | Selling stops when you move this far from where you started, in metres |
+| \`noVehicle\` | \`true\` | Getting in a vehicle calls it off |
+
+## Money (\`Config.Payment\`)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`account\` | \`'dirty'\` | \`'dirty'\`, \`'cash'\` or \`'bank'\` |
+| \`variance\` | \`0.10\` | Prices move up or down by up to 10% per buyer |
+| \`Config.DirtyMoney\` | \`black_money\` | ESX account, or the item used on other frameworks |
+`
+                },
+                {
+                  id: "don-drugselling-config-deals",
+                  title: "Buyers, deals & police",
+                  body: `
+# Buyers, deals & police
+
+## Buyers (\`Config.Buyers\`)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`spawnDistance\` | \`{ 25.0, 40.0 }\` | How far away buyers spawn (min, max metres) |
+| \`speed\` | \`2.0\` | How they come to you: \`1.0\` walk, \`2.0\` jog, \`3.0\` run. Anything in between works |
+| \`delay\` | \`{ 8, 20 }\` | Seconds between two buyers in continuous mode (lowered by the Regulars upgrade) |
+| \`waitTime\` | \`45\` | Seconds a buyer waits for you |
+| \`despawnDelay\` | \`12\` | Seconds a buyer walks off before disappearing |
+| \`rejectChance\` | \`0.08\` | Chance a buyer changes their mind |
+| \`interaction\` | \`'target'\` | \`'target'\` (third eye) or \`'key'\` (press **E**). Falls back to **E** without a target |
+| \`handProp\` | \`prop_meth_bag_01\` | Handover prop for drugs that don't have their own |
+| \`models\` | 14 street peds | Buyer models |
+
+## Haggling and skill checks
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Haggle.chance\` | \`0.45\` | Chance a haggle works (raised by Smooth Talker) |
+| \`Config.Haggle.bonus\` | \`0.20\` | Price bonus when it works (+20%) |
+| \`Config.SkillCheck.chance\` | \`0.35\` | Chance a skill check pops up during a sale |
+| \`Config.SkillCheck.rounds\` / \`speed\` | \`2\` / \`1.0\` | Rounds and needle speed |
+| \`Config.SkillCheck.keys\` | \`E Q R F\` | Keys the check can ask for |
+
+## Robberies (\`Config.Robbery\`)
+
+| Option | Default | What it does |
+|---|---|---|
+| \`chance\` | \`0.06\` | Chance per sale (lowered by Street Smarts) |
+| \`fleeChance\` | \`0.7\` | Chance the robber runs instead of fighting |
+| \`searchTime\` | \`90\` | Seconds to take them down and search the body |
+| \`weapon\` | \`WEAPON_KNIFE\` | What fighters pull out |
+
+## Police
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.Police.jobs\` | police, sheriff, bcso, lspd | Jobs that count as police |
+| \`Config.Police.requireDuty\` | \`true\` | Only on-duty police count |
+| \`Config.Police.required\` | \`0\` | Police on duty needed before anyone can sell |
+| \`Config.Alerts.chance\` | \`0.08\` | Chance per sale of a police call (lowered by Low Profile) |
+| \`Config.Alerts.hotspotChanceMult\` | \`1.5\` | Calls are this much more likely in hotspots |
+| \`Config.Alerts.seconds\` / \`radius\` | \`90\` / \`60.0\` | How long the flashing area shows on the police map, and its size |
+| \`Config.Dispatch\` | built-in alert | Hook for your own dispatch. See [Integrations](#/don-drugselling-integrations) |
+`
+                },
+                {
+                  id: "don-drugselling-config-progress",
+                  title: "Drugs, zones & ranks",
+                  body: `
+# Drugs, zones & ranks
+
+The lists below are the **starting** values. On first start they're copied to \`data/data.json\`, and from then on you manage them in [/sellingadmin](#/don-drugselling-admin). **Reset to config** in a tab puts these back.
+
+## Drugs (\`Config.Drugs\`)
+
+| Item | Label | Price per unit | Units per deal | Handover prop |
+|---|---|---|---|---|
+| \`weed_baggy\` | Bag of Weed | $95 | 1-4 | \`bkr_prop_weed_bag_01a\` |
+| \`coke_baggy\` | Bag of Cocaine | $290 | 1-3 | \`prop_meth_bag_01\` |
+| \`meth_baggy\` | Bag of Meth | $210 | 1-3 | \`prop_meth_bag_01\` |
+| \`heroin_baggy\` | Bag of Heroin | $240 | 1-3 | \`prop_drug_package_02\` |
+| \`pill_bottle\` | Bottle of Pills | $1,100 | 1 | \`prop_cs_pills\` |
+
+## Sale zones and hotspots
+
+| Option | Default | What it does |
+|---|---|---|
+| \`Config.RestrictToZones\` | \`false\` | \`true\` = selling only works inside a sale zone |
+| \`Config.Zones\` | none | Spheres with a \`name\`, position, \`radius\` and \`jobs\` (empty = anyone). Use jobs for gang turf |
+| \`Config.Hotspots\` | Forum Drive, Sandy Shores, Vespucci Beach | \`mult\` = price multiplier, \`qty\` = extra units per sale, \`blip\` = show on the map |
+| \`Config.HotspotBlips\` | \`true\` | Hotspots on everyone's map |
+
+## XP (\`Config.XP\`)
+
+| Option | Default |
+|---|---|
+| \`perSale\` | \`10\` |
+| \`perUnit\` | \`2\` per unit sold |
+| \`haggleWin\` | \`5\` |
+| \`recovered\` | \`5\` for getting your product back from a robber |
+
+## Ranks (\`Config.Tiers\`)
+
+| Rank | XP | Price bonus | Perk points | Reward |
+|---|---|---|---|---|
+| Unranked | 0 | 0% | 0 | none |
+| Lookout | 150 | +3% | 2 | $2,500 dirty |
+| Corner Boy | 500 | +6% | 2 | $7,500 dirty, 1 Burner Phone |
+| Trapper | 1,250 | +10% | 3 | $15,000 dirty |
+| Trap Star | 3,000 | +14% | 3 | $30,000 dirty, $5,000 cash |
+| Plug | 6,500 | +18% | 4 | $60,000 dirty |
+| Street King | 12,000 | +25% | 5 | $125,000 dirty |
+
+A reward can hold \`cash\`, \`dirty\`, \`items\` and a \`vehicle\`. Vehicles are only given once you hook up your garage in \`Config.RewardVehicle\` (see [Integrations](#/don-drugselling-integrations)).
+
+## Upgrades (\`Config.Perks\`)
+
+Each level costs 1 perk point.
+
+| Upgrade | Per level | Max |
+|---|---|---|
+| Silver Tongue | +4% price | 5 |
+| Bulk Buyers | +1 unit per deal | 3 |
+| Regulars | -15% wait between buyers | 3 |
+| Street Smarts | -25% robbery chance | 3 |
+| Low Profile | -20% police calls | 3 |
+| Smooth Talker | +10% haggle chance | 3 |
+`
+                }
+              ]
+            },
+            {
+              id: "don-drugselling-features",
+              title: "Commands & gameplay",
+              body: `
+# Commands & gameplay
+
+## Commands
+
+| Command | Who | What it does |
+|---|---|---|
+| \`/trap\` | Everyone | Text a buyer. Again while one is coming calls it off |
+| \`/dealer\` | Everyone | Your dealer profile |
+| \`/sellingadmin\` | Admin | Opens the [admin panel](#/don-drugselling-admin) |
+
+## How players use it
+
+1. **Trap.** Use the **burner phone** from the inventory, or type \`/trap\`. The player texts a buyer, and a short phone animation plays.
+2. **Wait nearby.** A buyer jogs up. Walking more than \`moveDistance\` away, getting in a car or dying calls it off.
+3. **Talk to the buyer** with the third eye, or **E**. They say what they want, how many and the price per unit.
+4. **Make the deal.** **Sell**, **Haggle** (once per buyer) or **Turn them down**. A skill check can pop up: press the shown key while the needle is in the green.
+5. **Hand it over.** A progress bar plays the hand-off, the buyer pays and walks off, and the player earns XP.
+6. **Trap again** for the next buyer, after the cooldown.
+
+## Robberies
+
+Some buyers grab the product and run, or pull a knife. Take them down, then use **[E] Search the body** before the timer ends to get the product back (and some XP).
+
+## Dealer profile (\`/dealer\`)
+
+| Tab | What it shows |
+|---|---|
+| Overview | Start or stop trapping, rank and XP to the next rank, perk points and your numbers |
+| Upgrades | Spend perk points on the 6 upgrades |
+| Ranks + rewards | Every rank with its XP, price bonus, perk points and reward |
+| Product + hotspots | What buyers want, base prices, how much you carry and the current hotspots |
+| Top dealers | The leaderboard |
+| How it works | A step-by-step guide for players |
+
+> [!TIP] Players can drag the profile by its top bar and resize it from the corner. Double-click the top bar to reset. Their layout is saved on their PC.
+`
+            },
+            {
+              id: "don-drugselling-admin",
+              title: "Admin panel",
+              body: `
+# Admin panel
+
+Open it with \`/sellingadmin\`. Every change saves to \`data/data.json\` and applies straight away, with no restart.
+
+| Tab | What you can do |
+|---|---|
+| **Drugs** | Add, edit or turn off drugs: item, label, price per unit, units per deal and the handover **prop**. The prop field checks the name as you type (found / not found), and **Preview** spins the prop in front of you (scroll to zoom, **E** to go back). Click a prop in the list to preview it too |
+| **Sale zones** | Add zones with **Use my position**, a radius and the jobs that can sell there |
+| **Hotspots** | Price multiplier, extra units per deal and map blip, with a teleport button |
+| **Dealer tiers** | XP, price bonus, perk points and rewards (cash, dirty money, items, vehicle) for each rank |
+| **Dealers** | The top 25 dealers. Set XP, refund perks or reset a dealer |
+| **Settings** | Buyers (speed, spawn distance, wait time, delays), trapping, haggling, skill checks, robberies, police, sale zones, hotspot blips and XP. **Reset** puts the \`config.lua\` value back |
+
+## Who is an admin
+
+- Players with the \`drugselling.admin\` ace:
+
+\`\`\`cfg
+add_ace group.admin drugselling.admin allow
+\`\`\`
+
+- Framework groups in \`Config.AdminGroups\` (\`admin\`, \`god\`, \`superadmin\` by default)
+
+> [!NOTE] The panel grants nothing by itself. The server re-checks admin permission on every action.
+`
+            },
+            {
+              id: "don-drugselling-integrations",
+              title: "Integrations",
+              body: `
+# Integrations
+
+The script detects these automatically.
+
+| Type | Supported |
+|---|---|
+| Framework | QBCore, Qbox, ESX, standalone (ox_inventory) |
+| Inventory | ox_inventory, qb-inventory, ESX default |
+| Target | ox_target, qb-target, or press **E** |
+| Database | oxmysql |
+| UI | Don-ui |
+
+## Your own dispatch
+
+\`Config.Dispatch\` runs on the server every time a sale calls the police. Send the alert to your dispatch, then return \`true\` to skip the built-in alert (or \`false\` to keep both).
+
+\`\`\`lua
+Config.Dispatch = function(src, data)
+    -- data.coords, data.title, data.message
+    -- call your dispatch's export or event here (ps-dispatch, cd_dispatch, qs-dispatch...)
+    return true
+end
+\`\`\`
+
+## Vehicle rewards
+
+Rank rewards can include a vehicle. Hook up your garage so it's given out:
+
+\`\`\`lua
+Config.RewardVehicle = function(src, model)
+    -- give 'model' to player 'src' with your garage's export
+end
+\`\`\`
+
+## Server export
+
+| Export | Use |
+|---|---|
+| \`exports['don-drugselling']:useItem\` | Usable-item handler for ox_inventory (set on the \`burnerphone\` item, don't call it yourself) |
+
+## Database
+
+| Table | Holds |
+|---|---|
+| \`drugselling_dealers\` | One row per player: name, XP, rank, perks and stats |
+`
+            },
+            {
+              id: "don-drugselling-faq",
+              title: "FAQ & troubleshooting",
+              body: `
+# FAQ & troubleshooting
+
+### The dealer profile or admin panel opens, but nothing can be clicked
+Update to the latest version, and make sure Don-ui is started **before** Don-drugselling. The folder name must be all lowercase (\`don-drugselling\`).
+
+### "The resource folder has capital letters" in chat
+Rename the folder to \`don-drugselling\` (all lowercase) and restart the server. FiveM blocks the screens of resources with capital letters in their name.
+
+### Using the burner phone does nothing
+On QBCore, Qbox or ESX, check the \`burnerphone\` item exists. On ox_inventory, keep the \`server = { export = 'don-drugselling.useItem' }\` line on the item.
+
+### No buyer shows up
+Check that:
+- enough police are on duty (\`Config.Police.required\`)
+- the player's job isn't in \`Config.BlacklistedJobs\`
+- the player is inside a sale zone, if *Only sell inside sale zones* is on
+- the player has something buyers want (see \`/dealer\` > Product)
+
+### Buyers take a long time to arrive
+Lower the spawn distance or raise the buyer speed in \`/sellingadmin\` > **Settings**.
+
+### No "Talk to the buyer" option
+Start ox_target or qb-target **before** Don-drugselling, or set \`Config.Buyers.interaction = 'key'\` to use **E**.
+
+### Vehicle rewards aren't given
+Fill in \`Config.RewardVehicle\` with your garage's export (see [Integrations](#/don-drugselling-integrations)).
+
+### Police alerts don't show in my dispatch
+Hook your dispatch into \`Config.Dispatch\` (see [Integrations](#/don-drugselling-integrations)).
+
+### "/sellingadmin" says no permission
+Add \`add_ace group.admin drugselling.admin allow\` to \`server.cfg\`, or put your group in \`Config.AdminGroups\`.
+
+### "don-ui is not started" in the console
+Put \`ensure don-ui\` above \`ensure don-drugselling\` in \`server.cfg\`.
+
+### Preview the UI without the game
+Put \`don-ui\` next to \`don-drugselling\` and open \`don-drugselling/html/index.html\` in a browser. Add \`?v=admin\` for the admin panel.
+`
+            },
+            {
+              id: "don-drugselling-druglab",
+              title: "Coming soon: Don-druglab",
+              tag: "Soon",
+              body: `
+# Coming soon: Don-druglab
+
+**Don-druglab** is a drug lab script that's still being built: cook, grow and build a drug empire. When it's released, Don-drugselling links up with it on its own, with no setup. It switches on as soon as both are running.
+
+> [!NOTE] Nothing in the current version of Don-drugselling depends on Don-druglab or talks to it. Until it's out, the street list is the **Drugs** tab in \`/sellingadmin\`, at the prices you set there.
+
+## What the link will add
+
+| Feature | What it does |
+|---|---|
+| Lab products on the street | Everything your labs make can be sold hand to hand, added to the street list automatically. Things nobody buys on a corner (like bricks) can be left out |
+| Live market prices | Lab products sell at the lab market price, which moves with demand, times a street markup. You'll be able to keep fixed prices instead |
+| Street sales move the market | Selling on the street lowers that product's market demand, about half as much as selling in bulk |
+| Empire XP | Every street sale also counts toward your drug empire: empire XP and money earned |
+| Empire price bonus | Your empire rank's sell bonus applies on the street too, on top of your dealer rank |
+| Drug empire tab | \`/dealer\` gets a tab with your empire rank, XP, labs and earnings |
+| Admin options | Settings to turn each part on or off and set the street markup |
+`
+            }
+          ]
         }
       ]
     },
@@ -1503,9 +1977,9 @@ The drop-off point is outside the zone radius. In **Zone & spots**, stand in the
       pages: [
         {
           id: "don-ui",
-          title: "don-ui",
+          title: "Don-ui",
           body: `
-# don-ui
+# Don-ui
 
 The shared UI used by every Don Scripts resource: notifications, menus, input forms, confirm boxes, progress bars and text prompts, all in one look. Change the theme once and every Don Scripts resource follows it.
 
@@ -1523,9 +1997,9 @@ The shared UI used by every Don Scripts resource: notifications, menus, input fo
 
 ## Requirements
 
-None. don-ui is standalone and works with any framework.
+None. Don-ui is standalone and works with any framework.
 
-> [!NOTE] Scripts that use don-ui list it as a dependency, so \`ensure don-ui\` must come **before** them in \`server.cfg\`.
+> [!NOTE] Scripts that use Don-ui list it as a dependency, so \`ensure don-ui\` must come **before** them in \`server.cfg\`.
 `,
           children: [
             {
@@ -1534,7 +2008,7 @@ None. don-ui is standalone and works with any framework.
               body: `
 # Installation
 
-1. Download **don-ui** and put the \`don-ui\` folder in your resources.
+1. Download **Don-ui** and put the \`don-ui\` folder in your resources.
 2. Add it to \`server.cfg\` **above** every Don Scripts resource:
 
 \`\`\`cfg
@@ -1542,6 +2016,7 @@ ensure don-ui
 ensure Don-drugscale
 ensure don-chat
 ensure Don-punishments
+ensure don-drugselling
 \`\`\`
 
 3. Restart the server.
@@ -1555,7 +2030,7 @@ ensure Don-punishments
               body: `
 # Configuration
 
-Settings live in \`don-ui/config.lua\`. Every script that uses don-ui picks them up, including scripts with their own screens.
+Settings live in \`don-ui/config.lua\`. Every script that uses Don-ui picks them up, including scripts with their own screens.
 
 | Setting | What it does |
 |---|---|
@@ -1693,7 +2168,7 @@ TriggerClientEvent('don-ui:notify', source, {
 
 It takes the same fields as the client \`Notify\`.
 
-> [!TIP] Keep your server in charge. Use don-ui to show results, but check permissions, distances, item counts and prices on the server.
+> [!TIP] Keep your server in charge. Use Don-ui to show results, but check permissions, distances, item counts and prices on the server.
 `
             },
             {
@@ -1702,7 +2177,7 @@ It takes the same fields as the client \`Notify\`.
               body: `
 # Theming your own screens
 
-A script with its own NUI page can match don-ui so the whole server looks the same.
+A script with its own NUI page can match Don-ui so the whole server looks the same.
 
 ## 1. Load the theme in your HTML
 
@@ -1749,8 +2224,8 @@ Ready-made classes: \`.panel-head\`, \`.mark\`, \`.head-text\`, \`.x-btn\`, \`.b
               body: `
 # FAQ & troubleshooting
 
-### "No such export Notify in resource don-ui"
-don-ui isn't started, or it starts after the script. Put \`ensure don-ui\` above it in \`server.cfg\`.
+### "No such export Notify in resource Don-ui"
+Don-ui isn't started, or it starts after the script. Put \`ensure don-ui\` above it in \`server.cfg\`.
 
 ### A menu or input never opens
 It was called outside a thread. Wrap the call in \`CreateThread\`, especially inside target \`onSelect\` callbacks.
@@ -1761,8 +2236,8 @@ Check that it loads \`nui://don-ui/web/style.css\` and \`theme.js\`, and calls \
 ### Notifications cover my script's panel
 Call \`UI:SetNotifyOffset(rem)\` while your panel is open, and \`UI:SetNotifyOffset(0)\` when it closes.
 
-### Can I use don-ui with ox_lib or qb-menu installed?
-Yes. They don't conflict. Don Scripts resources just use don-ui instead.
+### Can I use Don-ui with ox_lib or qb-menu installed?
+Yes. They don't conflict. Don Scripts resources just use Don-ui instead.
 `
             }
           ]
